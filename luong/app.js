@@ -7,10 +7,10 @@ const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''
 const R=Math.round;
 
 /* ---------- Thông số chung ---------- */
-const PDEF={lcs:2530000,v1:5310000,v2:4730000,v3:4140000,v4:3700000,bhxh:8,bhyt:1.5,bhtn:1,tran:20,thue:1,udMien:1,giamtru:15500000,phuthuoc:6200000};
+const PDEF={lcs:2530000,v1:5310000,v2:4730000,v3:4140000,v4:3700000,bhxh:8,bhyt:1.5,bhtn:1,tran:20,chuan:17,tuan:52,hsvuot:1.5,thue:1,udMien:1,giamtru:15500000,phuthuoc:6200000};
 const PLAB={lcs:'Lương cơ sở (đ/tháng)',v1:'Lương tối thiểu vùng I (đ)',v2:'Lương tối thiểu vùng II (đ)',v3:'Lương tối thiểu vùng III (đ)',v4:'Lương tối thiểu vùng IV (đ)',
  bhxh:'BHXH người lao động (%)',bhyt:'BHYT người lao động (%)',bhtn:'BHTN người lao động (%)',tran:'Trần đóng BHXH/BHYT/BHTN (× mức cơ sở)',
- thue:'Tính thuế TNCN (1 = có, 0 = không)',udMien:'Phụ cấp ưu đãi nghề miễn thuế (1 = có, 0 = không)',giamtru:'Giảm trừ bản thân (đ/tháng)',phuthuoc:'Giảm trừ mỗi người phụ thuộc (đ/tháng)'};
+ chuan:'Định mức tiết/tuần mặc định',tuan:'Số tuần/năm quy đổi tiền 1 tiết',hsvuot:'Hệ số tiền dạy vượt giờ (× tiền 1 tiết)',thue:'Tính thuế TNCN (1 = có, 0 = không)',udMien:'Phụ cấp ưu đãi nghề miễn thuế (1 = có, 0 = không)',giamtru:'Giảm trừ bản thân (đ/tháng)',phuthuoc:'Giảm trừ mỗi người phụ thuộc (đ/tháng)'};
 const BRK=[[10e6,.05],[30e6,.10],[60e6,.20],[100e6,.30],[Infinity,.35]];
 const BANG={'A0':[2.10,2.41,2.72,3.03,3.34,3.65,3.96,4.27,4.58,4.89],'A1':[2.34,2.67,3.00,3.33,3.66,3.99,4.32,4.65,4.98],
  'A2.1':[4.40,4.74,5.08,5.42,5.76,6.10,6.44,6.78],'A2.2':[4.00,4.34,4.68,5.02,5.36,5.70,6.04,6.38]};
@@ -18,21 +18,23 @@ const UDS=[0,25,30,35,40,45,50];
 let P=Object.assign({},PDEF,JSON.parse(localStorage.getItem('lg_p')||'{}'));
 let T=JSON.parse(localStorage.getItem('lg_t')||'[]');
 const save=()=>{localStorage.setItem('lg_t',JSON.stringify(T));localStorage.setItem('lg_p',JSON.stringify(P))};
-const newP=()=>({name:'',bang:'A1',bac:1,heso:2.34,ud:40,tn:0,vk:0,cv:0,bl:0,kv:0,vung:1,pt:0,bhxh:1,bhyt:1,bhtn:1,bs:0});
+const newP=()=>({name:'',bang:'A1',bac:1,heso:2.34,ud:40,tn:0,vk:0,cv:0,bl:0,kv:0,vung:1,pt:0,bhxh:1,bhyt:1,bhtn:1,bs:0,tv:0,chuan:''});
 
 /* ---------- Tính lương ---------- */
 function calc(t,Q=P){
  const L=Q.lcs,n=x=>+x||0;
  const base=R(n(t.heso)*L),cv=R(n(t.cv)*L),bl=R(n(t.bl)*L),kv=R(n(t.kv)*L),bs=R(n(t.bs));
  const vk=R(n(t.vk)/100*(base+cv)),tn=R(n(t.tn)/100*(base+cv+vk)),ud=R(n(t.ud)/100*(base+cv+vk));
- const total=base+cv+bl+vk+tn+ud+kv+bs;
+ const luongTT=base+cv+bl+vk+tn+ud+kv,chuan=n(t.chuan)||Q.chuan;
+ const tien1=chuan>0?luongTT*12/(chuan*Q.tuan):0,tv=R(n(t.tv)*tien1*Q.hsvuot);
+ const total=luongTT+tv+bs;
  const bhBase=base+cv+bl+vk+tn+kv;
  const bhA=Math.min(bhBase,Q.tran*L),vmin=Q['v'+(t.vung||1)]||Q.v1,bhT=Math.min(bhBase,Q.tran*vmin);
  const bhxh=+t.bhxh?R(bhA*Q.bhxh/100):0,bhyt=+t.bhyt?R(bhA*Q.bhyt/100):0,bhtn=+t.bhtn?R(bhT*Q.bhtn/100):0;
  let ct=Math.max(0,total-(+Q.udMien?ud:0)-bhxh-bhyt-bhtn-Q.giamtru-n(t.pt)*Q.phuthuoc),thue=0,prev=0;
  if(+Q.thue)for(const[hi,r]of BRK){if(ct<=prev)break;thue+=(Math.min(ct,hi)-prev)*r;prev=hi}
  thue=R(thue);const ktru=bhxh+bhyt+bhtn+thue;
- return{base,cv,bl,vk,tn,ud,kv,bs,total,bhBase,bhA,bhT,bhxh,bhyt,bhtn,ct:+Q.thue?ct:0,thue,ktru,net:total-ktru};
+ return{base,cv,bl,vk,tn,ud,kv,bs,tv,tien1,chuan,total,bhBase,bhA,bhT,bhxh,bhyt,bhtn,ct:+Q.thue?ct:0,thue,ktru,net:total-ktru};
 }
 const tnFromYears=y=>y>=5?5+(y-5):0;
 
@@ -96,6 +98,7 @@ function recalc(){
  if(c.tn)rows.push(r('Thâm niên nhà giáo',`${cur.tn}% × ${fmt(c.base+c.cv+c.vk)}`,c.tn));
  if(c.ud)rows.push(r('Ưu đãi nghề',`${cur.ud}% × ${fmt(c.base+c.cv+c.vk)}`,c.ud));
  if(c.kv)rows.push(r('Phụ cấp khu vực',`${fmt(L)} × ${cur.kv}`,c.kv));
+ if(c.tv)rows.push(r('Tiền dạy vượt giờ',`${cur.tv} tiết × ${fmt(c.tien1)} × ${P.hsvuot}`,c.tv));
  if(c.bs)rows.push(r('Khoản bổ sung','',c.bs));
  rows.push(r('Tổng thu nhập','',c.total,'t'));
  rows.push(r('BHXH · '+P.bhxh+'%','Căn cứ: '+fmt(c.bhA),c.bhxh,'m'),r('BHYT · '+P.bhyt+'%','Căn cứ: '+fmt(c.bhA),c.bhyt,'m'),r('BHTN · '+P.bhtn+'%','Căn cứ: '+fmt(c.bhT),c.bhtn,'m'),r('Thuế TNCN','Thu nhập tính thuế: '+fmt(c.ct),c.thue,'m'),r('Thực nhận','',c.net,'t'));
@@ -148,7 +151,7 @@ $('#skUp').onclick=()=>{
 };
 function renderSk(){
  if(!SA||!SB){$('#skT').innerHTML='';$('#skMsg').textContent=`Kịch bản A: ${SA?'đã lưu':'chưa lưu'} · Kịch bản B: ${SB?'đã lưu':'chưa lưu'}. Lưu cả A và B để xem chênh lệch.`;return}
- const a=calc(SA),b=calc(SB),it=[['Lương theo hệ số','base'],['Phụ cấp chức vụ','cv'],['Chênh lệch bảo lưu','bl'],['Thâm niên vượt khung','vk'],['Thâm niên nhà giáo','tn'],['Ưu đãi nghề','ud'],['Phụ cấp khu vực','kv'],['Khoản bổ sung','bs'],['Tổng thu nhập','total'],['BHXH','bhxh'],['BHYT','bhyt'],['BHTN','bhtn'],['Thuế TNCN','thue'],['Thực nhận','net']];
+ const a=calc(SA),b=calc(SB),it=[['Lương theo hệ số','base'],['Phụ cấp chức vụ','cv'],['Chênh lệch bảo lưu','bl'],['Thâm niên vượt khung','vk'],['Thâm niên nhà giáo','tn'],['Ưu đãi nghề','ud'],['Phụ cấp khu vực','kv'],['Dạy vượt giờ','tv'],['Khoản bổ sung','bs'],['Tổng thu nhập','total'],['BHXH','bhxh'],['BHYT','bhyt'],['BHTN','bhtn'],['Thuế TNCN','thue'],['Thực nhận','net']];
  $('#skT').innerHTML='<tr><th>Khoản</th><th>A</th><th>B</th><th>B − A</th></tr>'+it.map(([l,k])=>{const d=b[k]-a[k];return`<tr><td style="text-align:left">${l}</td><td>${fmt(a[k])}</td><td>${fmt(b[k])}</td><td style="color:${d>0?'#047857':d<0?'#b91c1c':'inherit'}">${d>0?'+':''}${fmt(d)}</td></tr>`}).join('');
  $('#skMsg').textContent='';
 }
@@ -161,13 +164,13 @@ $('#rst').onclick=()=>{P={...PDEF};save();renderParams();render();load(-1);go('d
 /* ---------- Xuất Excel / mẫu ---------- */
 $('#exp').onclick=()=>{
  if(!T.length)return alert('Danh sách trống');
- const H=['STT','Họ tên','Hệ số','Lương hệ số','PC chức vụ','Bảo lưu','Vượt khung','Thâm niên','Ưu đãi','Khu vực','Bổ sung','Tổng thu nhập','BHXH','BHYT','BHTN','Thuế TNCN','Thực lĩnh'];
- const rows=T.map((t,i)=>{const c=calc(t);return[i+1,t.name,+t.heso,c.base,c.cv,c.bl,c.vk,c.tn,c.ud,c.kv,c.bs,c.total,c.bhxh,c.bhyt,c.bhtn,c.thue,c.net]});
+ const H=['STT','Họ tên','Hệ số','Lương hệ số','PC chức vụ','Bảo lưu','Vượt khung','Thâm niên','Ưu đãi','Khu vực','Dạy vượt giờ','Bổ sung','Tổng thu nhập','BHXH','BHYT','BHTN','Thuế TNCN','Thực lĩnh'];
+ const rows=T.map((t,i)=>{const c=calc(t);return[i+1,t.name,+t.heso,c.base,c.cv,c.bl,c.vk,c.tn,c.ud,c.kv,c.tv,c.bs,c.total,c.bhxh,c.bhyt,c.bhtn,c.thue,c.net]});
  const ws=XLSX.utils.aoa_to_sheet([H,...rows]);ws['!cols']=H.map((h,i)=>({wch:i==1?24:14}));
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Bang luong');XLSX.writeFile(wb,'bang-luong-giao-vien.xlsx');
 };
 $('#tpl').onclick=()=>{
- const ws=XLSX.utils.aoa_to_sheet([FLD.map(f=>f.l),['Nguyễn Văn A',4.32,40,18,0,0,0,0,0,1,0,1],['Trần Thị B',2.67,40,5,0,0,0,0,0,1,0,1]]);
+ const ws=XLSX.utils.aoa_to_sheet([FLD.map(f=>f.l),['Nguyễn Văn A',4.32,40,18,'',0,0,0,0,0,0,10,17,1],['Trần Thị B',2.67,40,5,'',0,0,0,0,0,0,0,17,1]]);
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'DanhSach');XLSX.writeFile(wb,'mau-danh-sach-giao-vien.xlsx');
 };
 
@@ -184,6 +187,8 @@ const FLD=[
  {k:'kv',l:'Hệ số phụ cấp khu vực',t:'num',d:0,syn:['khu vuc','phu cap khu vuc','pckv']},
  {k:'pt',l:'Số người phụ thuộc',t:'num',d:0,syn:['phu thuoc','nguoi phu thuoc']},
  {k:'bs',l:'Khoản bổ sung (đ)',t:'num',d:0,syn:['bo sung','khoan bo sung','phu cap khac','thu nhap khac','khac']},
+ {k:'tv',l:'Số tiết dạy vượt trong tháng',t:'num',d:0,syn:['tiet vuot','vuot gio','day vuot','day them','so tiet']},
+ {k:'chuan',l:'Định mức tiết/tuần',t:'num',d:'',syn:['dinh muc','tiet chuan','chuan']},
  {k:'bh',l:'Đóng bảo hiểm (1/0)',t:'num',d:1,syn:['dong bh','bao hiem','bh']}
 ];
 
@@ -273,7 +278,7 @@ function build(){
   const o={};
   FLD.forEach(f=>{const i=m[f.k],raw=i>=0?r[i]:'';
    o[f.k]=f.t==='num'?(raw===''||raw==null?f.d:parseNum(raw)):String(raw||'').trim()});
-  const p=newP();Object.assign(p,{name:o.name,bang:'tay',heso:o.heso===''?2.34:o.heso,ud:o.ud===''?40:o.ud,vk:o.vk||0,cv:o.cv||0,bl:o.bl||0,kv:o.kv||0,pt:o.pt||0,bs:o.bs||0});
+  const p=newP();Object.assign(p,{name:o.name,bang:'tay',heso:o.heso===''?2.34:o.heso,ud:o.ud===''?40:o.ud,vk:o.vk||0,cv:o.cv||0,bl:o.bl||0,kv:o.kv||0,pt:o.pt||0,bs:o.bs||0,tv:o.tv||0,chuan:o.chuan});
   p.tn=o.tn!==''?o.tn:(o.nam!==''?tnFromYears(o.nam):0);
   if(+o.bh===0)p.bhxh=p.bhyt=p.bhtn=0;
   return p;
