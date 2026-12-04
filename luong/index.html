@@ -10,94 +10,144 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="style.css">
 </head><body>
-<header><h1>💰 Tính lương giáo viên</h1>
-<nav id="tabs"><button data-t="ds" class="on">Danh sách</button><button data-t="tl">Tính lương</button><button data-t="gm">Giải mã</button><button data-t="sk">So sánh</button><button data-t="nhap">Nhập file</button><button data-t="tp">Thông số</button></nav></header>
+<header>
+ <div class="brand"><div class="logo">📘</div><div><h1>Lương Nhà Giáo</h1><div class="tag">HIỂU RÕ TỪNG ĐỒNG LƯƠNG</div></div></div>
+ <nav id="tabs"><button data-t="tl" class="on">Tính lương</button><button data-t="gm">Giải mã tiền lương</button><button data-t="sk">So sánh kịch bản</button><button data-t="ds">Danh sách GV</button><button data-t="nhap">Nhập file</button><button data-t="tp">Thông số</button></nav>
+ <div class="sub"><span class="chip" id="upd"></span><button id="print">In kết quả</button></div>
+</header>
 <main>
-<section id="ds">
- <div class="bar">
-  <button class="pri" id="add">＋ Thêm giáo viên</button>
-  <button id="exp">⬇ Xuất Excel</button>
-  <button id="clr" class="danger">Xóa hết</button>
-  <input id="q" placeholder="Tìm tên…" type="search">
- </div>
- <div class="sum" id="sum"></div>
- <div class="tw"><table id="tb"><thead><tr><th>#</th><th>Họ tên</th><th>Hệ số</th><th>Thâm niên</th><th>Tổng thu nhập</th><th>Khấu trừ</th><th>Thực lĩnh</th><th></th></tr></thead><tbody></tbody></table></div>
- <p class="empty" id="empty">Chưa có giáo viên. Bấm “Thêm giáo viên” hoặc vào tab “Nhập file”.</p>
-</section>
 
-<section id="tl" hidden>
- <div class="hero"><small id="heroWho"></small><div>THỰC NHẬN ƯỚC TÍNH</div><b id="heroNet"></b> đồng</div>
- <div class="card"><h3>Thông tin lương</h3><div class="grid">
-  <label>Họ và tên<input data-k="name" type="text"></label>
-  <label>Bảng lương<select data-k="bang"></select></label>
-  <label>Bậc lương<select data-k="bac"></select></label>
-  <label>Hệ số lương<input data-k="heso" type="number" step="any" inputmode="decimal"></label>
- </div></div>
- <div class="card"><h3>Phụ cấp</h3><div class="grid">
-  <label>Ưu đãi nghề (%)<select id="udPre"></select><input data-k="ud" type="number" step="any" inputmode="decimal"></label>
-  <label>Thâm niên nhà giáo (%)<small>0 hoặc từ 5%</small><input data-k="tn" type="number" step="any" inputmode="decimal"><button type="button" id="tnYears">Quy đổi từ số năm…</button></label>
-  <label>Thâm niên vượt khung (%)<small>Chỉ bậc cuối</small><input data-k="vk" type="number" step="any" inputmode="decimal"></label>
-  <label>Hệ số phụ cấp chức vụ<input data-k="cv" type="number" step="any" inputmode="decimal"></label>
-  <label>Hệ số chênh lệch bảo lưu<input data-k="bl" type="number" step="any" inputmode="decimal"></label>
-  <label>Hệ số phụ cấp khu vực<input data-k="kv" type="number" step="any" inputmode="decimal"></label>
-  <label>Số tiết dạy vượt trong tháng<input data-k="tv" type="number" step="any" inputmode="decimal"></label>
-  <label>Định mức tiết/tuần<small>để trống = mặc định (Thông số)</small><input data-k="chuan" type="number" step="any" inputmode="decimal"></label>
-  <label>Khoản bổ sung (đ/tháng)<input data-k="bs" type="number" step="any" inputmode="decimal"></label>
- </div></div>
- <div class="card"><h3>Bảo hiểm &amp; thuế</h3><div class="grid">
-  <label>Vùng lương tối thiểu<select data-k="vung"></select></label>
-  <label>Số người phụ thuộc<input data-k="pt" type="number" step="1" inputmode="numeric"></label>
+<section id="tl">
+ <div class="eyebrow">RÕ CÁCH TÍNH · CHỦ ĐỘNG KẾ HOẠCH</div>
+ <h2>Hiểu rõ từng đồng lương.</h2>
+ <p class="lead">Lương, phụ cấp và khấu trừ trong một bảng tính minh bạch.</p>
+ <div class="bar"><button id="sample">Dùng mẫu tháng <span id="sm"></span></button><button id="newP">＋ Nhập người mới</button></div>
+ <div class="info"><i>i</i><div><b>Chọn thông số theo quyết định lương của bạn.</b> Mỗi ô có chú thích bên dưới. Các trường hợp đặc thù nhập thêm ở “Khoản bổ sung”.</div></div>
+
+ <div class="hero"><small id="heroWho"></small><div class="lbl">THỰC NHẬN ƯỚC TÍNH</div><div><b id="heroNet"></b> <span>đồng</span></div>
+  <div class="hrow"><div>Tổng thu nhập<b id="hTot"></b></div><div>Khấu trừ<b id="hKt"></b></div><div>Tỷ lệ giữ lại<b id="hPct"></b></div></div>
+  <div class="stack" id="stack"></div><div class="legend" id="legend"></div></div>
+
+ <div class="card"><div class="ch"><span class="ic">▦</span><div><h3>Thông tin lương</h3><p>Bảng lương và bậc đang áp dụng</p></div></div>
+  <div class="grid">
+   <label>Họ và tên<small>Không bắt buộc, dùng khi lưu vào danh sách</small><input data-k="name" type="text"></label>
+   <label>Tháng tính lương<small>Chỉ để ghi nhãn kết quả</small><input id="month" type="month"></label>
+   <label>Cách chọn hệ số<small>Theo bảng/bậc hoặc nhập hệ số trực tiếp</small><select data-k="bang"></select></label>
+   <label>Bậc lương<small>Hệ số tự điền theo bậc</small><select data-k="bac"></select></label>
+   <label>Hệ số lương<small>Nhập tay nếu chọn “Nhập hệ số tay”</small><input data-k="heso" type="number" step="any" inputmode="decimal"></label>
+  </div></div>
+
+ <div class="card"><div class="ch"><span class="ic">＋</span><div><h3>Phụ cấp</h3><p>Chỉ chọn chế độ đã đủ điều kiện hưởng</p></div></div>
+  <div class="grid">
+   <label>Ưu đãi nghề (%)<small>Chọn nhanh hoặc gõ số</small><select id="udPre"></select><input data-k="ud" type="number" step="any" inputmode="decimal"></label>
+   <label>Thâm niên nhà giáo (%)<small>0 hoặc từ 5%; không tính thời gian tập sự</small><input data-k="tn" type="number" step="any" inputmode="decimal"></label>
+   <label>Thâm niên vượt khung (%)<small>Chỉ bậc cuối; 0 hoặc từ 5%</small><input data-k="vk" type="number" step="any" inputmode="decimal"></label>
+   <label>Hệ số phụ cấp chức vụ<small>Nhập theo quyết định, không tự suy chức danh</small><input data-k="cv" type="number" step="any" inputmode="decimal"></label>
+   <label>Hệ số chênh lệch bảo lưu<small>Theo quyết định (nếu có)</small><input data-k="bl" type="number" step="any" inputmode="decimal"></label>
+   <label>Hệ số phụ cấp khu vực<small>Theo nơi làm việc, 0 nếu không hưởng</small><input data-k="kv" type="number" step="any" inputmode="decimal"></label>
+  </div>
+  <details><summary>Quy đổi số năm giảng dạy thành % thâm niên</summary>
+   <div class="grid"><label>Số năm giảng dạy<small>5 năm = 5%, mỗi năm thêm 1%</small><input id="yrs" type="number" step="any" inputmode="decimal"></label><div class="res" id="yrsRes">→ 0%</div></div>
+   <button type="button" id="yrsUse">Dùng giá trị này</button></details>
  </div>
- <label class="ck"><input type="checkbox" data-c="bhxh"> BHXH</label> <label class="ck"><input type="checkbox" data-c="bhyt"> BHYT</label> <label class="ck"><input type="checkbox" data-c="bhtn"> BHTN</label></div>
- <div class="bar"><button class="pri" id="saveP">Lưu vào danh sách</button><button id="newP">Nhập người mới</button></div>
- <div class="card"><h3>Chi tiết các khoản</h3><div id="detail"></div></div>
+
+ <div class="card"><div class="ch"><span class="ic">⏱</span><div><h3>Dạy vượt giờ &amp; khoản bổ sung</h3><p>Tiền 1 tiết = (lương + phụ cấp) × 12 ÷ (định mức × số tuần)</p></div></div>
+  <div class="grid">
+   <label>Số tiết dạy vượt trong tháng<small>Tiết thực dạy trừ định mức</small><input data-k="tv" type="number" step="any" inputmode="decimal"></label>
+   <label>Định mức tiết/tuần<small>Để trống = mặc định ở “Thông số”</small><input data-k="chuan" type="number" step="any" inputmode="decimal"></label>
+   <label>Khoản bổ sung (đ/tháng)<small>Thu nhập khác chịu thuế, không tính bảo hiểm</small><input data-k="bs" type="number" step="any" inputmode="decimal"></label>
+  </div></div>
+
+ <div class="card"><div class="ch"><span class="ic">−</span><div><h3>Bảo hiểm &amp; thuế</h3><p>Phần người lao động và thuế ước tính theo tháng</p></div></div>
+  <div class="grid">
+   <label>Vùng lương tối thiểu<small>Dùng cho trần BHTN, khác lương cơ sở</small><select data-k="vung"></select></label>
+   <label>Số người phụ thuộc hợp lệ<small>Đủ điều kiện và đã đăng ký theo quy định</small><input data-k="pt" type="number" step="1" inputmode="numeric"></label>
+  </div>
+  <label class="ck"><input type="checkbox" data-c="bhxh"> BHXH <span id="pBhxh"></span></label>
+  <label class="ck"><input type="checkbox" data-c="bhyt"> BHYT <span id="pBhyt"></span></label>
+  <label class="ck"><input type="checkbox" data-c="bhtn"> BHTN <span id="pBhtn"></span></label>
+ </div>
+
+ <div class="bar"><button class="pri" id="saveP">Lưu vào danh sách</button>
+  <button id="scSave">Lưu trên thiết bị</button><button id="scOpen">Mở bản đã lưu</button><button id="scExp">Xuất kịch bản</button><button id="scImp">Nhập kịch bản</button><button class="lnk" id="scDel">Xóa bản đã lưu</button>
+  <input type="file" id="scFile" accept=".json" hidden></div>
+ <p class="note" id="scMsg">Chỉ lưu khi bạn bấm “Lưu trên thiết bị”. Tệp kịch bản tải xuống do bạn tự quản lý.</p>
+
+ <div class="card"><div class="ch"><h3>Chi tiết các khoản</h3><span class="unit">Đơn vị: đồng</span></div><div id="detail"></div>
+  <details><summary>Căn cứ tính &amp; giả định chi tiết</summary><ul class="basis" id="basis"></ul></details></div>
 </section>
 
 <section id="gm" hidden>
+ <div class="eyebrow">TỪ SỐ TIỀN ĐẾN NHỮNG KHẢ NĂNG</div>
  <h2>Giải mã tiền lương</h2>
- <p class="note">Từ số tiền thực nhận, tìm các tổ hợp bảng/bậc/thâm niên/ưu đãi cho kết quả gần nhất. Khớp số học chưa xác thực bảng lương: nhiều tổ hợp có thể cùng khớp. Các khoản khác (chức vụ, bảo lưu, khu vực, phụ thuộc, bảo hiểm, bổ sung) lấy từ tab “Tính lương”.</p>
+ <p class="lead">Tìm tổ hợp trong phạm vi đã chọn, xếp theo sai lệch tuyệt đối.</p>
+ <div class="info"><i>i</i><div><b>Khớp số học chưa xác thực bảng lương.</b> Nhiều tổ hợp có thể cùng khớp. Các quyền hưởng và điều kiện hồ sơ phải được đối chiếu riêng.</div></div>
  <div class="card"><div class="grid">
-  <label>Số tiền thực nhận (đồng)<input id="gNet" type="number" inputmode="numeric"></label>
-  <label>Thâm niên tối thiểu (%)<input id="gMin" type="number" value="0"></label>
-  <label>Thâm niên tối đa (%)<input id="gMax" type="number" value="40"></label>
-  <label>Chênh lệch cho phép (đồng)<small>0 = khớp tuyệt đối</small><input id="gTol" type="number" value="0"></label>
-  <label>Hệ số lương đã biết<small>không bắt buộc</small><input id="gHs" type="number" step="any" placeholder="Ví dụ: 4,68"></label>
-  <label>Giới hạn vượt khung (%)<input id="gVk" type="number" value="10"></label>
+  <label>Số tiền thực nhận<small>đồng</small><input id="gNet" type="number" inputmode="numeric"></label>
+  <label>Thâm niên tối thiểu<small>%</small><input id="gMin" type="number" value="0"></label>
+  <label>Thâm niên tối đa<small>%</small><input id="gMax" type="number" value="40"></label>
+  <label>Chênh lệch cho phép<small>đồng · 0 = khớp tuyệt đối</small><input id="gTol" type="number" value="0"></label>
+  <label>Hệ số lương đã biết<small>không bắt buộc · để trống nếu chưa biết</small><input id="gHs" type="number" step="any" placeholder="Ví dụ: 4,68"></label>
+  <label>Giới hạn vượt khung<small>%</small><input id="gVk" type="number" value="10"></label>
  </div>
  <label class="ck"><input type="checkbox" id="gUd" checked> Chưa biết nhóm ưu đãi: thử các mức 0/25/30/35/40/45/50%</label>
  <label class="ck"><input type="checkbox" id="gKeep"> Giữ ưu đãi hiện tại ở tab Tính lương</label>
  <label class="ck"><input type="checkbox" id="gVkOn"> Tìm cả vượt khung (chỉ bậc cuối)</label>
- <div class="bar"><button class="pri" id="gGo">Tìm tổ hợp phù hợp</button></div></div>
- <div class="tw"><table id="gRes"></table></div><p class="note" id="gMsg"></p>
+ <p class="note">Chức vụ, bảo lưu, khu vực, phụ thuộc, bảo hiểm và khoản bổ sung được lấy từ tab Tính lương.</p>
+ <div class="bar"><button class="pri" id="gGo">Tìm tổ hợp phù hợp</button><button id="gSample">Thử mẫu đối chiếu</button></div></div>
+ <div class="tw"><table id="gRes"></table></div>
+ <div class="empty" id="gEmpty"><div class="big">🔍</div><h3>Một số tiền, nhiều khả năng</h3><p>Nhập các thông tin đã biết rồi bắt đầu tìm kiếm.</p></div>
+ <p class="note" id="gMsg"></p>
 </section>
 
 <section id="sk" hidden>
+ <div class="eyebrow">THAY ĐỔI CÓ CĂN CỨ</div>
  <h2>So sánh kịch bản</h2>
- <p class="note">Chụp thông số hiện tại (tab Tính lương) làm A, chỉnh thông số rồi lưu làm B.</p>
- <div class="bar"><button id="skA">Lấy thông số hiện tại làm A</button><button id="skB">Lấy thông số hiện tại làm B</button><button id="skUp">Mẫu nâng 1 bậc (B = A + 1 bậc)</button></div>
- <div class="tw"><table id="skT"></table></div><p class="note" id="skMsg"></p>
+ <p class="lead">Chụp thông số hiện tại làm A, chỉnh thông số rồi lưu làm B.</p>
+ <div class="two"><div class="card"><span class="badge">KỊCH BẢN A</span><h3>Trước thay đổi</h3><p id="skAd" class="note">Chưa lưu thông số</p><button id="skA">Lấy thông số hiện tại làm A</button></div>
+ <div class="card"><span class="badge b">KỊCH BẢN B</span><h3>Sau thay đổi</h3><p id="skBd" class="note">Chưa lưu thông số</p><button id="skB">Lấy thông số hiện tại làm B</button></div></div>
+ <div class="bar"><button class="pri" id="skGo">Chỉnh thông số tính lương</button><button id="skUp">Mẫu nâng 1 bậc</button></div>
+ <div class="tw"><table id="skT"></table></div>
+ <div class="empty" id="skE"><div class="big">⇄</div><h3>Hai kịch bản, cùng cách đối chiếu</h3><p>Lưu cả A và B để xem chênh lệch từng khoản thu nhập và khấu trừ.</p></div>
+ <p class="note" id="skMsg"></p>
 </section>
 
-<section id="tp" hidden><div class="grid" id="params"></div>
+<section id="ds" hidden>
+ <div class="eyebrow">QUẢN LÝ NHIỀU GIÁO VIÊN</div>
+ <h2>Danh sách giáo viên</h2>
+ <p class="lead">Thêm từng người hoặc nhập cả danh sách từ Excel, Word, PDF.</p>
+ <div class="bar">
+  <button class="pri" id="add">＋ Thêm giáo viên</button><button id="goImp">Nhập từ file</button>
+  <button id="exp">⬇ Xuất Excel</button><button id="clr" class="danger">Xóa hết</button>
+  <input id="q" placeholder="Tìm tên…" type="search">
+ </div>
+ <div class="sum" id="sum"></div>
+ <div class="tw"><table id="tb"><thead><tr><th>#</th><th>Họ tên</th><th>Hệ số</th><th>Thâm niên</th><th>Tổng thu nhập</th><th>Khấu trừ</th><th>Thực lĩnh</th><th></th></tr></thead><tbody></tbody></table></div>
+ <p class="note" id="empty">Chưa có giáo viên. Bấm “Thêm giáo viên” hoặc “Nhập từ file”.</p>
+</section>
+
+<section id="tp" hidden>
+ <div class="eyebrow">THAM SỐ CHÍNH SÁCH</div><h2>Thông số</h2>
+ <div class="grid card" id="params"></div>
  <button id="rst">Khôi phục mặc định</button>
- <p class="note">Mặc định theo số liệu trên trang gốc: lương cơ sở 2.530.000 đ, vùng I 5.310.000 đ, BHXH 8%, BHYT 1,5%, BHTN 1%, giảm trừ gia cảnh 15,5 triệu/6,2 triệu. Hãy đối chiếu quy định mới nhất. Kết quả chỉ tham khảo.</p></section>
+ <p class="note">Mặc định theo số liệu trên trang gốc: lương cơ sở 2.530.000 đ, vùng I 5.310.000 đ, BHXH 8%, BHYT 1,5%, BHTN 1%, giảm trừ 15,5 triệu/6,2 triệu. Hãy đối chiếu quy định mới nhất.</p>
+</section>
 
 <section id="nhap" hidden>
- <h2>Nhập danh sách từ Excel / CSV / Word / PDF</h2>
- <p>Chọn file chứa bảng giáo viên (hàng đầu là tiêu đề cột). Với PDF, chỉ đọc được PDF có chữ (không phải ảnh scan).</p>
- <input type="file" id="file" accept=".xlsx,.xls,.csv,.docx,.pdf">
- <button id="tpl">⬇ Tải file Excel mẫu</button>
- <div id="map" hidden>
-  <h3>Ghép cột</h3><p class="note">Kiểm tra từng trường lấy từ cột nào. Hàng tiêu đề:
-  <select id="hdr"></select></p>
+ <div class="eyebrow">NHẬP HÀNG LOẠT</div><h2>Nhập từ Excel / CSV / Word / PDF</h2>
+ <p class="lead">Chọn file chứa bảng giáo viên (hàng đầu là tiêu đề cột). PDF chỉ đọc được khi có chữ, không phải ảnh scan.</p>
+ <div class="card"><input type="file" id="file" accept=".xlsx,.xls,.csv,.docx,.pdf"> <button id="tpl">⬇ Tải file Excel mẫu</button></div>
+ <div id="map" hidden class="card">
+  <h3>Ghép cột</h3><p class="note">Kiểm tra từng trường lấy từ cột nào. Hàng tiêu đề: <select id="hdr"></select></p>
   <div class="grid" id="mapsel"></div>
   <div class="tw"><table id="prev"></table></div>
-  <button class="pri" id="doimp">Nhập vào danh sách</button>
-  <label class="ck"><input type="checkbox" id="repl"> Thay thế danh sách hiện có</label>
+  <div class="bar"><button class="pri" id="doimp">Nhập vào danh sách</button>
+  <label class="ck"><input type="checkbox" id="repl"> Thay thế danh sách hiện có</label></div>
  </div>
  <p id="msg" class="note"></p>
 </section>
 </main>
+<footer><b>Lương Nhà Giáo</b><p>Công cụ tham khảo. Quyền hưởng và số chi trả thực tế căn cứ hồ sơ, quyết định và bảng lương của đơn vị.</p></footer>
 <script src="vendor/xlsx.full.min.js"></script>
 <script src="vendor/mammoth.browser.min.js"></script>
 <script src="vendor/pdf.min.js"></script>

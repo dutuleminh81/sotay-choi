@@ -103,6 +103,21 @@ function recalc(){
  rows.push(r('Tổng thu nhập','',c.total,'t'));
  rows.push(r('BHXH · '+P.bhxh+'%','Căn cứ: '+fmt(c.bhA),c.bhxh,'m'),r('BHYT · '+P.bhyt+'%','Căn cứ: '+fmt(c.bhA),c.bhyt,'m'),r('BHTN · '+P.bhtn+'%','Căn cứ: '+fmt(c.bhT),c.bhtn,'m'),r('Thuế TNCN','Thu nhập tính thuế: '+fmt(c.ct),c.thue,'m'),r('Thực nhận','',c.net,'t'));
  $('#detail').innerHTML='<table>'+rows.join('')+'</table>';
+ $('#hTot').textContent=fmt(c.total)+' đ';$('#hKt').textContent=fmt(c.ktru)+' đ';$('#hPct').textContent=c.total?(c.net/c.total*100).toFixed(1).replace('.',',')+'%':'—';
+ const seg=[['Lương hệ số',c.base,'#6ee7b7'],['Thâm niên',c.tn+c.vk,'#34d399'],['Ưu đãi nghề',c.ud,'#fcd34d'],['Phụ cấp khác',c.cv+c.bl+c.kv,'#93c5fd'],['Dạy vượt/bổ sung',c.tv+c.bs,'#c4b5fd'],['Khấu trừ',c.ktru,'#f87171']];
+ const sum=seg.reduce((a,x)=>a+x[1],0)||1;
+ $('#stack').innerHTML=seg.map(x=>`<i style="width:${x[1]/sum*100}%;background:${x[2]}" title="${x[0]}"></i>`).join('');
+ $('#legend').innerHTML=seg.filter(x=>x[1]).map(x=>`<span style="--c:${x[2]}">${x[0]} ${fmt(x[1])}</span>`).join('');
+ $('#pBhxh').textContent=P.bhxh+'%';$('#pBhyt').textContent=P.bhyt+'%';$('#pBhtn').textContent=P.bhtn+'%';
+ $('#basis').innerHTML=[
+  `Lương cơ sở ${fmt(P.lcs)} đ; lương theo hệ số = lương cơ sở × hệ số.`,
+  'Vượt khung = % × (lương hệ số + phụ cấp chức vụ). Thâm niên và ưu đãi nghề = % × (lương hệ số + phụ cấp chức vụ + vượt khung).',
+  `Căn cứ BHXH/BHYT = lương hệ số + chức vụ + bảo lưu + vượt khung + thâm niên + khu vực, tối đa ${P.tran} × lương cơ sở (${fmt(P.tran*P.lcs)} đ). Ưu đãi nghề và dạy vượt giờ không tính bảo hiểm.`,
+  `Căn cứ BHTN tối đa ${P.tran} × lương tối thiểu vùng (${fmt(c.bhT>=P.tran*(P['v'+(cur.vung||1)])?P.tran*P['v'+(cur.vung||1)]:c.bhT)} đ ở mức hiện tại).`,
+  `Tiền 1 tiết = (lương + phụ cấp) × 12 ÷ (${c.chuan} tiết × ${P.tuan} tuần) = ${fmt(c.tien1)} đ; dạy vượt = số tiết × tiền 1 tiết × ${P.hsvuot}.`,
+  `Thuế TNCN lũy tiến 5 bậc (5–35%); giảm trừ bản thân ${fmt(P.giamtru)} đ, mỗi người phụ thuộc ${fmt(P.phuthuoc)} đ. Phụ cấp ưu đãi nghề ${+P.udMien?'được':'không được'} coi là miễn thuế (chỉnh ở tab Thông số).`,
+  'Mỗi khoản được làm tròn đến đồng. Đây là số ước tính tham khảo; số chi trả thực tế theo bảng lương của đơn vị.'
+ ].map(x=>`<li>${x}</li>`).join('');
 }
 $('#tl').addEventListener('input',e=>{
  const k=e.target.dataset.k,c=e.target.dataset.c;
@@ -114,7 +129,8 @@ $('#tl').addEventListener('input',e=>{
  recalc();
 });
 $('#udPre').onchange=e=>{if(e.target.value===''){return}cur.ud=+e.target.value;$('[data-k=ud]').value=cur.ud;e.target.value='';recalc()};
-$('#tnYears').onclick=()=>{const y=parseFloat(prompt('Số năm giảng dạy (không tính tập sự):','0'));if(isNaN(y))return;cur.tn=tnFromYears(y);$('[data-k=tn]').value=cur.tn;recalc()};
+$('#yrs').oninput=()=>{$('#yrsRes').textContent='→ '+tnFromYears(parseFloat($('#yrs').value)||0)+'%'};
+$('#yrsUse').onclick=()=>{cur.tn=tnFromYears(parseFloat($('#yrs').value)||0);$('[data-k=tn]').value=cur.tn;recalc()};
 $('#saveP').onclick=()=>{curI>=0?T[curI]={...cur}:(T.push({...cur}),curI=T.length-1);save();render();go('ds')};
 $('#newP').onclick=()=>load(-1);
 
@@ -135,6 +151,7 @@ $('#gGo').onclick=()=>{
  });
  out.sort((a,z)=>a.d-z.d);
  $('#gRes').innerHTML=out.length?'<tr><th>Bảng</th><th>Bậc</th><th>Hệ số</th><th>Thâm niên</th><th>Ưu đãi</th><th>Vượt khung</th><th>Thực nhận</th><th>Lệch</th><th></th></tr>'+out.slice(0,50).map((o,i)=>`<tr><td>${o.b}</td><td>${o.bac}</td><td>${o.h}</td><td>${o.tn}%</td><td>${o.ud}%</td><td>${o.vk}%</td><td>${fmt(o.net)}</td><td>${fmt(o.d)}</td><td><button data-u="${i}">Dùng</button></td></tr>`).join(''):'';
+ $('#gEmpty').hidden=true;
  $('#gMsg').textContent=out.length?`Tìm thấy ${out.length} tổ hợp${out.length>50?' (hiện 50 đầu)':''}. Khớp số học chưa xác thực bảng lương thật.`:'Không có tổ hợp nào trong ngưỡng. Thử tăng “Chênh lệch cho phép” hoặc mở rộng khoảng thâm niên.';
  $('#gRes').onclick=e=>{const u=e.target.dataset.u;if(u===undefined)return;const o=out[u];curI=-1;Object.assign(cur,{bang:o.b,bac:o.bac,heso:o.h,tn:o.tn,ud:o.ud,vk:o.vk});fillForm();go('tl')};
 };
@@ -149,7 +166,10 @@ $('#skUp').onclick=()=>{
  const t=BANG[SA.bang];if(SA.bac>=t.length)return alert('Đã ở bậc cuối');
  SB={...SA,bac:SA.bac+1,heso:t[SA.bac]};saveS();renderSk();
 };
+$('#skGo').onclick=()=>go('tl');
 function renderSk(){
+ const dsc=t=>t?`${t.name?t.name+' · ':''}${BANG[t.bang]?'Bảng '+t.bang+', bậc '+t.bac:'Hệ số '+t.heso} · thâm niên ${t.tn||0}% · ưu đãi ${t.ud}% → thực nhận ${fmt(calc(t).net)} đ`:'Chưa lưu thông số';
+ $('#skAd').textContent=dsc(SA);$('#skBd').textContent=dsc(SB);$('#skE').hidden=!!(SA&&SB);
  if(!SA||!SB){$('#skT').innerHTML='';$('#skMsg').textContent=`Kịch bản A: ${SA?'đã lưu':'chưa lưu'} · Kịch bản B: ${SB?'đã lưu':'chưa lưu'}. Lưu cả A và B để xem chênh lệch.`;return}
  const a=calc(SA),b=calc(SB),it=[['Lương theo hệ số','base'],['Phụ cấp chức vụ','cv'],['Chênh lệch bảo lưu','bl'],['Thâm niên vượt khung','vk'],['Thâm niên nhà giáo','tn'],['Ưu đãi nghề','ud'],['Phụ cấp khu vực','kv'],['Dạy vượt giờ','tv'],['Khoản bổ sung','bs'],['Tổng thu nhập','total'],['BHXH','bhxh'],['BHYT','bhyt'],['BHTN','bhtn'],['Thuế TNCN','thue'],['Thực nhận','net']];
  $('#skT').innerHTML='<tr><th>Khoản</th><th>A</th><th>B</th><th>B − A</th></tr>'+it.map(([l,k])=>{const d=b[k]-a[k];return`<tr><td style="text-align:left">${l}</td><td>${fmt(a[k])}</td><td>${fmt(b[k])}</td><td style="color:${d>0?'#047857':d<0?'#b91c1c':'inherit'}">${d>0?'+':''}${fmt(d)}</td></tr>`}).join('');
@@ -159,7 +179,7 @@ function renderSk(){
 /* ---------- Thông số ---------- */
 function renderParams(){$('#params').innerHTML=Object.keys(PDEF).map(k=>`<label>${PLAB[k]}<input type="number" step="any" data-p="${k}" value="${P[k]}"></label>`).join('')}
 $('#params').oninput=e=>{const k=e.target.dataset.p;if(k&&e.target.value!==''){P[k]=+e.target.value;save();render();recalc()}};
-$('#rst').onclick=()=>{P={...PDEF};save();renderParams();render();load(-1);go('ds');renderSk();recalc()};
+$('#rst').onclick=()=>{P={...PDEF};save();renderParams();render();load(-1);go('tl');renderSk();recalc()};
 
 /* ---------- Xuất Excel / mẫu ---------- */
 $('#exp').onclick=()=>{
@@ -296,5 +316,23 @@ $('#doimp').onclick=()=>{
  go('ds');
 };
 
-renderParams();render();load(-1);go('ds');renderSk();
+renderParams();render();load(-1);go('tl');renderSk();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+
+$('#gSample').onclick=()=>{$('#gNet').value=calc({...newP(),bang:'A1',bac:7,heso:4.32,tn:18}).net;$('#gMin').value=0;$('#gMax').value=40;$('#gTol').value=0;$('#gGo').click()};
+
+const scMsg=t=>$('#scMsg').textContent=t;
+$('#scSave').onclick=()=>{try{localStorage.setItem('lg_cur',JSON.stringify(cur));scMsg('Đã lưu thông số trên thiết bị này.')}catch(e){scMsg('Không lưu được: '+e.message)}};
+$('#scOpen').onclick=()=>{const v=localStorage.getItem('lg_cur');if(!v)return scMsg('Chưa có bản đã lưu.');curI=-1;cur=Object.assign(newP(),JSON.parse(v));fillForm();scMsg('Đã mở bản đã lưu.')};
+$('#scDel').onclick=()=>{localStorage.removeItem('lg_cur');scMsg('Đã xóa bản đã lưu.')};
+$('#scExp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({loai:'luong-nha-giao',thongso:cur},null,1)],{type:'application/json'}));a.download='kich-ban-luong.json';a.click()};
+$('#scImp').onclick=()=>$('#scFile').click();
+$('#scFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());curI=-1;cur=Object.assign(newP(),j.thongso||j);fillForm();scMsg('Đã nhập kịch bản từ tệp.')}catch(err){scMsg('Tệp không hợp lệ.')}e.target.value=''};
+$('#print').onclick=()=>print();
+$('#sample').onclick=()=>{curI=-1;cur=Object.assign(newP(),{bang:'A1',bac:7,heso:4.32,tn:18,ud:40});fillForm()};
+$('#goImp').onclick=()=>go('nhap');
+const now=new Date(),pad=n=>String(n).padStart(2,'0');
+$('#upd').textContent='Cập nhật · '+pad(now.getDate())+'/'+pad(now.getMonth()+1)+'/'+now.getFullYear();
+$('#month').value=now.getFullYear()+'-'+pad(now.getMonth()+1);
+$('#sm').textContent=pad(now.getMonth()+1)+'/'+now.getFullYear();
+$('#month').oninput=()=>{const[v,m]=($('#month').value||'').split('-');if(v)$('#sm').textContent=m+'/'+v};
