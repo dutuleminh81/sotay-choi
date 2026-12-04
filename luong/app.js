@@ -207,7 +207,7 @@ $('#file').onchange=async e=>{
   else throw new Error('Định dạng chưa hỗ trợ (.doc cũ: hãy lưu thành .docx)');
   GRID=GRID.map(r=>r.map(c=>String(c??'').trim())).filter(r=>r.some(c=>c));
   if(GRID.length<2)throw new Error('Không tìm thấy bảng dữ liệu trong file');
-  showMap();msg('');
+  showMap();
  }catch(err){msg('Lỗi: '+err.message)}
  e.target.value='';
 };
