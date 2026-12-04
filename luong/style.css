@@ -2,8 +2,8 @@
 body{margin:0;font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:#f1f5f9;color:#0f172a;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 header{background:#1d4ed8;color:#fff;padding:10px 14px;position:sticky;top:0;z-index:5}
 h1{font-size:18px;margin:0 0 8px}
-nav{display:flex;gap:6px}
-nav button{flex:1;background:#ffffff22;color:#fff;border:0;padding:9px;border-radius:8px;font-size:15px}
+nav{display:flex;gap:6px;overflow-x:auto}
+nav button{flex:1 0 auto;white-space:nowrap;background:#ffffff22;color:#fff;border:0;padding:9px;border-radius:8px;font-size:15px}
 nav button.on{background:#fff;color:#1d4ed8;font-weight:700}
 main{max-width:1100px;margin:auto;padding:12px}
 section[hidden]{display:none}
@@ -36,3 +36,12 @@ dialog::backdrop{background:#0008}
 @media(max-width:640px){
  th:nth-child(3),td:nth-child(3),th:nth-child(4),td:nth-child(4),th:nth-child(6),td:nth-child(6){display:none}
 }
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 10px}
+.hero{background:#064e3b;color:#fff;border-radius:16px;padding:18px;margin-bottom:12px}
+.hero b{font-size:34px}.hero small{display:block;opacity:.7;margin-bottom:4px}
+.ck{display:inline-block;margin:4px 12px 4px 0;color:#0f172a;font-size:15px}
+label select+input{margin-top:6px}
+#detail td:first-child{text-align:left}#detail td small{display:block;color:#94a3b8}
+#detail tr.t td{font-weight:700;background:#ecfdf5}#detail tr.m td:last-child{color:#9a3412}
+#gRes td,#skT td{white-space:nowrap}
