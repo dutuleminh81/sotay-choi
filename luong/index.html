@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tính lương giáo viên</title>
+<meta name="theme-color" content="#1d4ed8">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><h1>💰 Tính lương giáo viên</h1>
+<nav id="tabs"><button data-t="ds" class="on">Danh sách</button><button data-t="tp">Thông số</button><button data-t="nhap">Nhập file</button></nav></header>
+<main>
+<section id="ds">
+ <div class="bar">
+  <button class="pri" id="add">＋ Thêm giáo viên</button>
+  <button id="exp">⬇ Xuất Excel</button>
+  <button id="clr" class="danger">Xóa hết</button>
+  <input id="q" placeholder="Tìm tên…" type="search">
+ </div>
+ <div class="sum" id="sum"></div>
+ <div class="tw"><table id="tb"><thead><tr><th>#</th><th>Họ tên</th><th>Hệ số</th><th>Năm GD</th><th>Tổng thu nhập</th><th>Khấu trừ</th><th>Thực lĩnh</th><th></th></tr></thead><tbody></tbody></table></div>
+ <p class="empty" id="empty">Chưa có giáo viên. Bấm “Thêm giáo viên” hoặc vào tab “Nhập file”.</p>
+</section>
+<section id="tp" hidden><div class="grid" id="params"></div>
+ <button id="rst">Khôi phục mặc định</button>
+ <p class="note">Các tham số mặc định theo quy định hiện hành mà mình biết (lương cơ sở, tỷ lệ BH, thuế TNCN…). Hãy đối chiếu văn bản mới nhất và sửa lại nếu khác. Kết quả chỉ mang tính tham khảo.</p></section>
+<section id="nhap" hidden>
+ <h2>Nhập danh sách từ Excel / CSV / Word / PDF</h2>
+ <p>Chọn file chứa bảng giáo viên (hàng đầu là tiêu đề cột). Với PDF, chỉ đọc được PDF có chữ (không phải ảnh scan).</p>
+ <input type="file" id="file" accept=".xlsx,.xls,.csv,.docx,.pdf">
+ <button id="tpl">⬇ Tải file Excel mẫu</button>
+ <div id="map" hidden>
+  <h3>Ghép cột</h3><p class="note">Kiểm tra từng trường lấy từ cột nào. Hàng tiêu đề:
+  <select id="hdr"></select></p>
+  <div class="grid" id="mapsel"></div>
+  <div class="tw"><table id="prev"></table></div>
+  <button class="pri" id="doimp">Nhập vào danh sách</button>
+  <label><input type="checkbox" id="repl"> Thay thế danh sách hiện có</label>
+ </div>
+ <p id="msg" class="note"></p>
+</section>
+</main>
+<dialog id="dlg"><form method="dialog" id="f"><h3 id="dt">Giáo viên</h3><div class="grid" id="fields"></div>
+ <div id="detail"></div>
+ <div class="bar"><button class="pri" value="ok" id="save">Lưu</button><button value="cancel" formnovalidate>Đóng</button></div></form></dialog>
+<script src="vendor/xlsx.full.min.js"></script>
+<script src="vendor/mammoth.browser.min.js"></script>
+<script src="vendor/pdf.min.js"></script>
+<script src="app.js"></script>
+</body></html>

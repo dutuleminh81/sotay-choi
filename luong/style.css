@@ -1,0 +1,38 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:#f1f5f9;color:#0f172a;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{background:#1d4ed8;color:#fff;padding:10px 14px;position:sticky;top:0;z-index:5}
+h1{font-size:18px;margin:0 0 8px}
+nav{display:flex;gap:6px}
+nav button{flex:1;background:#ffffff22;color:#fff;border:0;padding:9px;border-radius:8px;font-size:15px}
+nav button.on{background:#fff;color:#1d4ed8;font-weight:700}
+main{max-width:1100px;margin:auto;padding:12px}
+section[hidden]{display:none}
+button,select,input{font:inherit}
+button{padding:9px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;cursor:pointer}
+button.pri{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+button.danger{color:#b91c1c}
+input,select{padding:8px;border:1px solid #cbd5e1;border-radius:8px;width:100%;background:#fff}
+input[type=checkbox]{width:auto}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.bar input{flex:1;min-width:140px;width:auto}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}
+.sum div{background:#fff;border-radius:10px;padding:10px}
+.sum b{display:block;font-size:17px;color:#1d4ed8}
+.tw{overflow:auto;background:#fff;border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid #e2e8f0;text-align:right;white-space:nowrap}
+th:nth-child(2),td:nth-child(2){text-align:left}
+th{background:#e2e8f0;position:sticky;top:0}
+tbody tr:hover{background:#eff6ff}
+td button{padding:4px 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:10px}
+label{display:block;font-size:13px;color:#475569}
+label small{display:block;color:#94a3b8}
+.note,.empty{color:#64748b;font-size:13px}
+dialog{border:0;border-radius:14px;padding:16px;width:min(720px,96vw);max-height:92vh;overflow:auto}
+dialog::backdrop{background:#0008}
+#detail table td:first-child{text-align:left}
+#detail tr.t td{font-weight:700;background:#eff6ff}
+@media(max-width:640px){
+ th:nth-child(3),td:nth-child(3),th:nth-child(4),td:nth-child(4),th:nth-child(6),td:nth-child(6){display:none}
+}
