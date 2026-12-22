@@ -66,6 +66,24 @@ for L in lessons:
         if q['t'] == 'mc' and not (0 <= q['a'] < len(q['c'])): errs.append(f"{L['id']} ex{i}: đáp án ngoài phạm vi")
         if q['t'] == 'num' and not isinstance(q['a'], (int, float)): errs.append(f"{L['id']} ex{i}: đáp số không phải số")
         if q['t'] == 'tf' and not isinstance(q['a'], bool): errs.append(f"{L['id']} ex{i}: đúng/sai")
+# ---- Ngân hàng 100 câu cho mỗi bài 1–39 (sinh theo mẫu, có đáp án tính sẵn) ----
+sys.path.insert(0, str(ROOT / 'content' / 'gen'))
+import importlib
+GENS, FIXS = {}, {}
+for m in ('g12', 'g345', 'g678', 'g910'):
+    mod = importlib.import_module(m); GENS.update(mod.G); FIXS.update(getattr(mod, 'FIX', {}))
+from core import Bank
+for L in lessons:
+    if L['id'] not in GENS: continue
+    old = L['ex']
+    bank = Bank(int(L['id'][1:]) * 7919); bank.neg = L['chap'] in (1, 2, 6, 7)
+    for q in old:
+        if q['t'] == 'num': bank._add(bank.sa, 'sa|' + q['q'], q)
+    b = bank.fill(GENS[L['id']], fixed_mc=[q for q in old if q['t'] == 'mc'] + FIXS.get(L['id'], []), fixed_tf=[q for q in old if q['t'] == 'tf'])
+    L['bank'] = b
+    walk(b, L['id'] + '.bank')
+    for i, q in enumerate(b['mc']):
+        if len(set(q['c'])) != 4: errs.append(f"{L['id']} mc{i}: phương án trùng")
 for g in GLOSSARY:
     if g[2] not in ids: errs.append('thuật ngữ trỏ bài không có: ' + g[2])
 if errs:
@@ -74,4 +92,4 @@ out = 'window.T8DATA=' + json.dumps(dict(chapters=CHAPTERS, lessons=lessons,
       glossary=[dict(t=a, d=b, l=c) for a, b, c in GLOSSARY]), ensure_ascii=False) + ';\n'
 (ROOT / 'data').mkdir(exist_ok=True)
 (ROOT / 'data' / 'lessons.js').write_text(out, encoding='utf-8')
-print(f'OK: {len(lessons)} mục, {sum(len(l["ex"]) for l in lessons)} câu hỏi')
+print(f'OK: {len(lessons)} mục, {sum(len(l["ex"]) for l in lessons if "bank" not in l) + sum(sum(len(v) for v in l["bank"].values()) for l in lessons if "bank" in l)} câu hỏi')

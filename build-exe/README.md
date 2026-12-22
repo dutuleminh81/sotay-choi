@@ -4,7 +4,7 @@
 2. `python3 toan8/tools/bundle.py` — gộp thành `dist/Toan8.html`.
 3. Trong thư mục này:
    ```
-   cp ../dist/Toan8.html .
+   cp ../dist/Toan8.html . && rm -rf videos && cp -r ../toan8/videos .
    GOOS=windows GOARCH=amd64 go build -ldflags "-s -w -H windowsgui" -o ../dist/Toan8.exe
    GOOS=windows GOARCH=386   go build -ldflags "-s -w -H windowsgui" -o ../dist/Toan8-32bit.exe
    ```

@@ -38,7 +38,7 @@ function chapter(n){
   var h='<div class="crumb"><a href="#/">Mục lục</a> › Tập '+c.vol+'</div><h1>'+esc(chapLabel(c))+'</h1><ul class="list">';
   lessonsOf(n).forEach(function(l){
     var b=best(l.id);
-    h+='<li><a href="#/bai/'+l.id+'">'+esc(l.title)+'</a>'+(l.model?'<span class="badge">3D</span>':'')+'<span class="badge">'+l.ex.length+' câu</span>'+(b?'<span class="badge '+(b.c===b.t?'ok':'')+'">'+b.c+'/'+b.t+'</span>':'')+'</li>';
+    h+='<li><a href="#/bai/'+l.id+'">'+esc(l.title)+'</a>'+(l.model?'<span class="badge">3D</span>':'')+'<span class="badge">'+(l.bank?100:l.ex.length)+' câu</span>'+(/^b\d+$/.test(l.id)?'<span class="badge">🎬</span>':'')+(b?'<span class="badge '+(b.c===b.t?'ok':'')+'">'+b.c+'/'+b.t+'</span>':'')+'</li>';
   });
   app.innerHTML=h+'</ul>';
 }
@@ -92,20 +92,35 @@ function lesson(id){
   var c=chapOf[l.chap], list=lessonsOf(l.chap), k=list.indexOf(l);
   var h='<div class="crumb"><a href="#/">Mục lục</a> › <a href="#/chuong/'+c.n+'">'+esc(chapLabel(c))+'</a></div><h1>'+esc(l.title)+'</h1>';
   if(l.goals&&l.goals.length)h+='<div class="sec"><b>Mục tiêu bài học</b><ul>'+l.goals.map(function(g){return '<li>'+g+'</li>';}).join('')+'</ul><div class="meta" style="color:var(--mute);font-size:.88rem">Yêu cầu cần đạt theo Chương trình GDPT 2018: <i>Đang bổ sung</i>.</div></div>';
+  if(/^b\d+$/.test(l.id))h+='<div class="sec"><h2 style="margin-top:0">🎬 Video lý thuyết</h2><video id="vid" controls preload="metadata" style="width:100%;border-radius:10px;background:#0f1626" src="videos/'+l.id+'.mp4"></video><div id="vidmsg" class="warn" style="display:none">Không tìm thấy video. Hãy đặt thư mục <b>videos</b> cạnh file Toan8.html (hoặc dùng Toan8.exe, đã kèm sẵn video).</div></div>';
   if(l.model)h+='<div class="sec" style="padding:0;background:none;box-shadow:none"><h2 style="margin-top:0">🧊 Mô hình 3D tương tác</h2><div id="m3d"></div></div>';
   if(l.theory.length)h+='<div class="sec"><h2 style="margin-top:0">📘 Lý thuyết</h2>'+l.theory.join('')+'</div>';
   if(l.mistakes.length)h+='<div class="sec warn"><b>⚠️ Lỗi hay gặp</b><ul>'+l.mistakes.map(function(m){return '<li>'+m+'</li>';}).join('')+'</ul></div>';
   if(l.examples.length)h+='<div class="sec"><h2 style="margin-top:0">✏️ Ví dụ</h2>'+l.examples.map(function(e,i){return '<div class="ex"><b>Ví dụ '+(i+1)+'.</b> '+e.q+'<details class="sol"'+(document.body.classList.contains('gv')?' open':'')+'><summary>Xem lời giải</summary>'+e.a+'</details></div>';}).join('')+'</div>';
-  h+='<div class="sec" id="exs"><h2 style="margin-top:0">🎯 Bài tập tự chấm</h2><div class="meta" style="color:var(--mute);font-size:.88rem">Số thập phân dùng dấu phẩy hoặc chấm (2,5 hoặc 2.5); có thể nhập phân số như 3/4.</div>'+l.ex.map(function(q,i){return exHTML(q,i,'q');}).join('')+'<p><button class="pri" id="chk">Chấm bài</button> <button id="rst">Làm lại</button> <span class="score" id="sc"></span></p></div>';
+  var PARTS=l.bank?[['mc','Phần I. Trắc nghiệm 4 đáp án'],['tf','Phần II. Đúng / Sai'],['sa','Phần III. Trả lời ngắn']]:[['ex','Bài tập tự chấm']];
+  h+='<div class="sec" id="exs"><h2 style="margin-top:0">🎯 Bài tập tự chấm'+(l.bank?' (100 câu)':'')+'</h2>';
+  if(l.bank)h+='<div class="filters" id="tabs">'+PARTS.map(function(p,i){var b=best(l.id+'.'+p[0]);return '<button data-p="'+i+'">'+p[1]+' ('+l.bank[p[0]].length+')'+(b?' · '+b.c+'/'+b.t:'')+'</button>';}).join('')+'</div>';
+  h+='<div class="meta" style="color:var(--mute);font-size:.88rem">Số thập phân dùng dấu phẩy hoặc chấm (2,5 hoặc 2.5); có thể nhập phân số như 3/4.</div><div id="part"></div></div>';
   h+='<p>'+(k>0?'<a href="#/bai/'+list[k-1].id+'">← '+esc(list[k-1].title)+'</a>':'')+'<span style="float:right">'+(k<list.length-1?'<a href="#/bai/'+list[k+1].id+'">'+esc(list[k+1].title)+' →</a>':'')+'</span></p>';
   app.innerHTML=h; math(app);
-  var ex=document.getElementById('exs');
-  document.getElementById('chk').onclick=function(){
-    var n=grade(l.ex,ex,'q'), b=best(l.id);
-    document.getElementById('sc').textContent='Điểm: '+n+'/'+l.ex.length+(n===l.ex.length?' 🎉':'');
-    if(!b||n>b.c)store('score.'+l.id,{c:n,t:l.ex.length});
-  };
-  document.getElementById('rst').onclick=function(){lesson(id);window.scrollTo(0,ex.offsetTop-70);};
+  var ex=document.getElementById('exs'),part=document.getElementById('part');
+  function showPart(pi){
+    var key=PARTS[pi][0],qs=l.bank?l.bank[key]:l.ex,sk=l.bank?l.id+'.'+key:l.id;
+    if(l.bank)app.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('on',+b.dataset.p===pi);});
+    part.innerHTML=(l.bank?'<h3>'+PARTS[pi][1]+'</h3>':'')+qs.map(function(q,i){return exHTML(q,i,'q');}).join('')+'<p><button class="pri" id="chk">Chấm '+(l.bank?'phần này':'bài')+'</button> <button id="rst">Làm lại</button> <span class="score" id="sc"></span></p>';
+    math(part);
+    document.getElementById('chk').onclick=function(){
+      var n=grade(qs,part,'q'),b=best(sk);
+      document.getElementById('sc').textContent='Điểm: '+n+'/'+qs.length+(n===qs.length?' 🎉':'');
+      if(!b||n>b.c)store('score.'+sk,{c:n,t:qs.length});
+      if(l.bank){var tot=0,all=0;['mc','tf','sa'].forEach(function(k2){var x=best(l.id+'.'+k2);if(x){tot+=x.c;}all+=l.bank[k2].length;});var ob=best(l.id);if(!ob||tot>ob.c)store('score.'+l.id,{c:tot,t:all});}
+    };
+    document.getElementById('rst').onclick=function(){showPart(pi);window.scrollTo(0,ex.offsetTop-70);};
+  }
+  if(l.bank)app.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){showPart(+b.dataset.p);};});
+  showPart(0);
+  var vd=document.getElementById('vid');
+  if(vd)vd.addEventListener('error',function(){document.getElementById('vidmsg').style.display='block';},true);
   if(l.model&&window.T8M)curModel=T8M.mount(document.getElementById('m3d'),l.model);
 }
 
@@ -138,7 +153,7 @@ function exam(k,scope){
   var pool=[];
   D.lessons.forEach(function(l){
     var ok=scope==='all'?l.chap<=10:scope==='v1'?l.chap<=5:scope==='v2'?(l.chap>=6&&l.chap<=10):String(l.chap)===scope;
-    if(ok)l.ex.forEach(function(q){pool.push(q);});
+    if(ok)(l.bank?l.bank.mc.concat(l.bank.tf,l.bank.sa):l.ex).forEach(function(q){pool.push(q);});
   });
   var qs=shuffle(pool).slice(0,e.n), end=Date.now()+e.min*60000, done=false;
   app.innerHTML='<div class="timer" id="tm"></div><div class="crumb"><a href="#/de">Đề kiểm tra</a></div><h1>'+e.name+'</h1><div class="sec" id="ex">'+qs.map(function(q,i){return exHTML(q,i,'e');}).join('')+'<p><button class="pri" id="sub">Nộp bài</button> <span class="score" id="sc"></span></p></div>';

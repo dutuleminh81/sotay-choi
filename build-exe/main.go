@@ -3,7 +3,8 @@
 package main
 
 import (
-	_ "embed"
+	"embed"
+	"io/fs"
 	"net"
 	"net/http"
 	"os/exec"
@@ -14,6 +15,9 @@ import (
 
 //go:embed Toan8.html
 var page []byte
+
+//go:embed videos
+var videos embed.FS
 
 const addr = "127.0.0.1:38358"
 const url = "http://" + addr + "/"
@@ -42,6 +46,8 @@ func main() {
 		last.Store(time.Now().Unix())
 		w.WriteHeader(204)
 	})
+	sub, _ := fs.Sub(videos, "videos")
+	mux.Handle("/videos/", http.StripPrefix("/videos/", http.FileServer(http.FS(sub))))
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		last.Store(time.Now().Unix())
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
