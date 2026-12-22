@@ -103,22 +103,28 @@ class Bank:
         if tol: item['tol'] = tol
         return self._add(self.sa, 'sa|' + p['q'], item)
 
-    def fill(self, gens, mc=50, tf=30, sa=20, fixed_mc=(), fixed_tf=(), tries=6000):
+    def fill(self, gens, mc=50, tf=30, sa=20, fixed_mc=(), fixed_tf=(), tries=20000, caps=(5, 4, 3)):
+        """Mỗi mẫu chỉ được góp tối đa caps[k] câu cho mỗi phần; thiếu thì nới dần giới hạn."""
         for q in fixed_mc:
             if len(self.mc) < mc: self._add(self.mc, 'mc|' + q['q'], q)
         for q in fixed_tf:
             if len(self.tf) < tf: self._add(self.tf, 'tf|' + q['q'], q)
-        k = 0
-        while (len(self.mc) < mc or len(self.tf) < tf or len(self.sa) < sa) and k < tries:
-            g = gens[k % len(gens)]; k += 1
+        target = dict(mc=mc, tf=tf, sa=sa); L = dict(mc=self.mc, tf=self.tf, sa=self.sa)
+        cnt = {}; cap = dict(zip(('mc', 'tf', 'sa'), caps)); self.usage = cnt
+        k = 0; stall = 0
+        while any(len(L[x]) < target[x] for x in L) and k < tries:
+            g = gens[k % len(gens)]; k += 1; stall += 1
+            if stall > 40 * len(gens):  # không còn thêm được: nới giới hạn
+                for x in cap: cap[x] += 1
+                stall = 0
             p = g(self.r)
             if p is None: continue
-            if 'stmt' in p:
-                if len(self.tf) < tf: self.tf_from(p)
-                continue
-            need = [x for x, L, n in (('mc', self.mc, mc), ('tf', self.tf, tf), ('sa', self.sa, sa)) if len(L) < n]
-            if p.get('num') is None and 'sa' in need and len(need) > 1: need.remove('sa')
-            kind = need[k % len(need)]
-            getattr(self, kind + '_from')(p)
-        assert len(self.mc) >= mc and len(self.tf) >= tf and len(self.sa) >= sa, (len(self.mc), len(self.tf), len(self.sa))
+            kinds = ['tf'] if 'stmt' in p else [x for x in ('mc', 'tf', 'sa') if not (x == 'sa' and p.get('num') is None)]
+            kinds = [x for x in kinds if len(L[x]) < target[x] and cnt.get((g.__name__, x), 0) < cap[x]]
+            if not kinds: continue
+            x = min(kinds, key=lambda y: len(L[y]) / target[y])
+            if getattr(self, x + '_from')(p):
+                cnt[(g.__name__, x)] = cnt.get((g.__name__, x), 0) + 1; stall = 0
+        assert all(len(L[x]) >= target[x] for x in L), {x: len(L[x]) for x in L}
+        self.maxcap = cap
         return dict(mc=self.mc[:mc], tf=self.tf[:tf], sa=self.sa[:sa])

@@ -70,8 +70,10 @@ for L in lessons:
 sys.path.insert(0, str(ROOT / 'content' / 'gen'))
 import importlib
 GENS, FIXS = {}, {}
-for m in ('g12', 'g345', 'g678', 'g910'):
-    mod = importlib.import_module(m); GENS.update(mod.G); FIXS.update(getattr(mod, 'FIX', {}))
+for m in ('g12', 'g345', 'g678', 'g910', 'gx'):
+    mod = importlib.import_module(m)
+    for k, v in mod.G.items(): GENS.setdefault(k, []).extend(v)
+    FIXS.update(getattr(mod, 'FIX', {}))
 from core import Bank
 for L in lessons:
     if L['id'] not in GENS: continue
