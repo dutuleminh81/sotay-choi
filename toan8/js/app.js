@@ -19,6 +19,7 @@ function disposeModel(){if(curModel){try{curModel.dispose();}catch(e){}curModel=
 /* ---------- Trang chủ ---------- */
 function home(){
   var h='<h1>Toán 8 – Kết nối tri thức với cuộc sống</h1>';
+  h+='<a class="bookcta" href="#/sach"><span>📖</span><div><b>Sách 3D Toán 8</b><br>Cuốn sách đặt trên bàn học: lật từng trang, đọc lý thuyết bên trái, mô hình 3D nổi lên ở trang phải.</div><em>Mở sách →</em></a>';
   h+='<div class="filters">'+['all','ds','hh','tk','hd'].map(function(k){return '<button data-f="'+k+'" class="'+(filter===k?'on':'')+'">'+(k==='all'?'Tất cả':STRAND[k])+'</button>';}).join('')+'</div>';
   [1,2].forEach(function(vol){
     h+='<h2>Tập '+vol+'</h2><div class="grid">';
@@ -93,7 +94,7 @@ function lesson(id){
   var h='<div class="crumb"><a href="#/">Mục lục</a> › <a href="#/chuong/'+c.n+'">'+esc(chapLabel(c))+'</a></div><h1>'+esc(l.title)+'</h1>';
   if(l.goals&&l.goals.length)h+='<div class="sec"><b>Mục tiêu bài học</b><ul>'+l.goals.map(function(g){return '<li>'+g+'</li>';}).join('')+'</ul><div class="meta" style="color:var(--mute);font-size:.88rem">Yêu cầu cần đạt theo Chương trình GDPT 2018: <i>Đang bổ sung</i>.</div></div>';
   if(/^b\d+$/.test(l.id))h+='<div class="sec"><h2 style="margin-top:0">🎬 Video lý thuyết</h2><video id="vid" controls preload="metadata" style="width:100%;border-radius:10px;background:#0f1626" src="videos/'+l.id+'.mp4"></video><div id="vidmsg" class="warn" style="display:none">Không tìm thấy video. Hãy đặt thư mục <b>videos</b> cạnh file Toan8.html (hoặc dùng Toan8.exe, đã kèm sẵn video).</div></div>';
-  if(l.model)h+='<div class="sec" style="padding:0;background:none;box-shadow:none"><h2 style="margin-top:0">🧊 Mô hình 3D tương tác</h2><div id="m3d"></div></div>';
+  if(l.model)h+='<div class="sec" style="padding:0;background:none;box-shadow:none"><h2 style="margin-top:0">🧊 Mô hình 3D tương tác <a class="badge" style="font-size:.85rem;vertical-align:middle" href="#/sach/'+l.id+'">📖 Mở trong Sách 3D</a></h2><div id="m3d"></div></div>';
   if(l.theory.length)h+='<div class="sec"><h2 style="margin-top:0">📘 Lý thuyết</h2>'+l.theory.join('')+'</div>';
   if(l.mistakes.length)h+='<div class="sec warn"><b>⚠️ Lỗi hay gặp</b><ul>'+l.mistakes.map(function(m){return '<li>'+m+'</li>';}).join('')+'</ul></div>';
   if(l.examples.length)h+='<div class="sec"><h2 style="margin-top:0">✏️ Ví dụ</h2>'+l.examples.map(function(e,i){return '<div class="ex"><b>Ví dụ '+(i+1)+'.</b> '+e.q+'<details class="sol"'+(document.body.classList.contains('gv')?' open':'')+'><summary>Xem lời giải</summary>'+e.a+'</details></div>';}).join('')+'</div>';
@@ -176,6 +177,8 @@ function notFound(){app.innerHTML='<h1>Không tìm thấy trang</h1><p><a href="
 function route(){
   disposeModel(); clearInterval(timer);
   var p=(location.hash.replace(/^#\/?/,'')||'').split('/');
+  if(p[0]==='sach'){if(window.T8BOOK)T8BOOK.open(p[1]);return;}
+  if(window.T8BOOK)T8BOOK.close();
   if(!p[0])home();
   else if(p[0]==='chuong')chapter(+p[1]);
   else if(p[0]==='bai')lesson(p[1]);
