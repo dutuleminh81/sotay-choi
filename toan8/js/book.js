@@ -221,7 +221,8 @@ function ui(){
    +'<div class="bk-split"><div class="bk-sp-head"></div><div class="bk-sp-tools"></div><div class="bk-sp-body"></div></div>'
    +'<div class="bk-bars"><div class="bk-ctl"><span class="bk-own"></span><span class="bk-mctl"></span></div>'
    +'<nav class="bk-nav"><button data-a="toc" title="Mục lục">☰</button><button data-a="prev" title="Bài trước">‹</button><span class="bk-cur"></span><button data-a="next" title="Bài sau">›</button><i></i>'
-   +'<button data-m="book" title="Xem cả cuốn sách">📖</button><button data-m="zoom" title="Xem gần mô hình">🔍</button><button data-m="split" title="Chia đôi: mô hình ở trên, nội dung ở dưới">⬒</button></nav></div>'
+   +'<button data-m="book" title="Xem cả cuốn sách">📖</button><button data-m="zoom" title="Xem gần mô hình">🔍</button><button data-m="split" title="Chia đôi: mô hình ở trên, nội dung ở dưới">⬒</button><i></i><button data-a="graph" title="Hiện/ẩn đồ thị">📈</button></nav></div>'
+   +'<div class="bk-graph"></div>'
    +'<div class="bk-toc"><div class="bk-toc-h"><b>Mục lục</b><button data-a="tocx">✕</button></div><div class="bk-toc-b"></div></div>';
   document.body.appendChild(el);return el;
 }
@@ -263,6 +264,12 @@ function open(id){
   var stage=new T.Group();stage.position.set(PLATE.x,TOP+.065,PLATE.z);scene.add(stage);
   var root=new T.Group();stage.add(root);
   var ctx=null,spin=false,fitScale=.6,pop=null;
+  var graphEl=el.querySelector('.bk-graph'),graph=window.T8GRAPH?T8GRAPH.create(graphEl):null,gT=0;
+  var gOff=null;try{gOff=localStorage.getItem(LS+'graph');}catch(e){}
+  if(gOff===null)gOff=window.innerWidth<900?'1':'0';
+  var GW=370;
+  function gShown(){return gOff!=='1'&&(S.mode==='book'||S.mode==='zoom')&&(cv.clientWidth||0)>=1000;}
+  function applyGraph(){el.classList.toggle('g-off',gOff==='1'&&S.mode!=='split');var b=el.querySelector('[data-a="graph"]');if(b)b.classList.toggle('on',gOff!=='1');el.classList.toggle('g-side',gShown());if(graph)graph.draw();}
 
   function ownButtons(){
     own.innerHTML='';
@@ -294,6 +301,7 @@ function open(id){
     // mô hình
     stage.rotation.y=0;stage.scale.setScalar(1);root.position.set(0,0,0);root.updateMatrixWorld(true);
     ctx=T8M.makeCtx(T8M.models[l.model],{scene:scene,root:root,cam:cam,ctrl:ctrl,R:R,el:el,canvas:cv,ctl:mctl,info:infoEl,hint:hintEl});
+    if(graph){graph.reset();var rb=ctx.rebuild,c_=ctx;ctx.rebuild=function(){rb();graph.update(l.model,c_);};}
     ctx.start();
     // căn giữa và thu nhỏ cho vừa khay
     stage.updateMatrixWorld(true);var bb=new T.Box3().setFromObject(root),inv=root.matrixWorld.clone().invert();bb.applyMatrix4(inv);
@@ -310,7 +318,8 @@ function open(id){
   var tw=null;
   function tweenTo(p,t,dur){tw={p0:cam.position.clone(),t0:ctrl.target.clone(),p1:p,t1:t,k:0,d:dur||1.1};ctrl.enabled=false;}
   function fitDist(hw,hh,elev){var vf=cam.fov*Math.PI/180,hf=2*Math.atan(Math.tan(vf/2)*cam.aspect);return Math.max(hw/Math.tan(hf/2),hh/Math.tan(vf/2));}
-  function bookView(){var el_=61*Math.PI/180,bh=(cv.clientHeight||600);var extra=Math.min(.35,150/bh);var d=fitDist(11.2,7.4*(1+extra),el_);var t=v3(0,TOP,.35+2.6*extra);return{p:t.clone().add(v3(0,Math.sin(el_),Math.cos(el_)).multiplyScalar(d)),t:t};}
+  function bookView(){var el_=61*Math.PI/180,bh=(cv.clientHeight||600),bw_=(cv.clientWidth||800),gw=gShown()?GW:0;var extra=Math.min(.35,150/bh);var d=fitDist(11.2*bw_/(bw_-gw),7.4*(1+extra),el_);
+    var hf=2*Math.atan(Math.tan(cam.fov*Math.PI/360)*cam.aspect),vis=d*Math.tan(hf/2);var t=v3(vis*gw/bw_,TOP,.35+2.6*extra);return{p:t.clone().add(v3(0,Math.sin(el_),Math.cos(el_)).multiplyScalar(d)),t:t};}
   function coverView(){var t=v3(W/2+.2,TOP*2,.6),dir=v3(.18,.86,.48).normalize();var d=fitDist(7.6,8.6);return{p:t.clone().add(dir.multiplyScalar(d)),t:t};}
   function modelView(){if(!ctx)return bookView();stage.updateMatrixWorld(true);var s=stage.scale.x;stage.scale.setScalar(fitScale);stage.updateMatrixWorld(true);
     var p=root.localToWorld(ctx.home.p.clone()),t=root.localToWorld(ctx.home.t.clone());stage.scale.setScalar(s);stage.updateMatrixWorld(true);
@@ -324,10 +333,10 @@ function open(id){
 
   // ----- chế độ xem -----
   function setMode(m,instant){
-    S.mode=m;el.className='m-'+m;limits(m);
+    S.mode=m;el.className='m-'+m;limits(m);applyGraph();
     el.querySelectorAll('[data-m]').forEach(function(b){b.classList.toggle('on',b.dataset.m===m);});
-    if(m==='split'){spTools.appendChild(ctlBar);spTools.appendChild(infoEl);spTools.appendChild(hintEl);}
-    else{bars.insertBefore(ctlBar,bars.firstChild);if(m==='zoom'){hud.appendChild(infoEl);hud.appendChild(hintEl);}else{capEl.appendChild(hintEl);capEl.appendChild(infoEl);}}
+    if(m==='split'){spTools.appendChild(ctlBar);spTools.appendChild(infoEl);spTools.appendChild(graphEl);spTools.appendChild(hintEl);}
+    else{el.appendChild(graphEl);bars.insertBefore(ctlBar,bars.firstChild);if(m==='zoom'){hud.appendChild(infoEl);hud.appendChild(hintEl);}else{capEl.appendChild(hintEl);capEl.appendChild(infoEl);}}
     size();
     if(m==='book'){var bv=bookView();tweenTo(bv.p,bv.t,instant?0.01:1.1);}
     else if(m==='zoom'||m==='split')toModel(instant?0.01:1.1);
@@ -355,6 +364,7 @@ function open(id){
     var a=b.dataset.a,m=b.dataset.m;
     if(a==='prev')go(S.idx-1);else if(a==='next')go(S.idx+1);
     else if(a==='toc')el.querySelector('.bk-toc').classList.toggle('on');
+    else if(a==='graph'){gOff=gOff==='1'?'0':'1';try{localStorage.setItem(LS+'graph',gOff);}catch(e){}applyGraph();size();if(S.mode==='book'){var bv=bookView();tweenTo(bv.p,bv.t,.6);}}
     else if(m){if(S.mode==='cover')openBook(S.idx,m);else setMode(m);}
   });
   el.querySelector('[data-a="tocx"]').onclick=function(){el.querySelector('.bk-toc').classList.remove('on');};
@@ -371,7 +381,7 @@ function open(id){
     var bv=bookView();tweenTo(bv.p,bv.t,1.6);}
 
   // ----- kích thước -----
-  function size(){var w=cv.clientWidth||800,h=cv.clientHeight||600;R.setSize(w,h,false);css.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();}
+  function size(){var w=cv.clientWidth||800,h=cv.clientHeight||600;R.setSize(w,h,false);css.setSize(w,h);cam.aspect=w/h;if(S.mode==='zoom'&&gShown())cam.setViewOffset(w+GW,h,GW,0,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix();if(S.el)el.classList.toggle('g-side',gShown());if(graph)graph.draw();}
   var ro=window.ResizeObserver?new ResizeObserver(function(){size();}):null;if(ro)ro.observe(cv);
 
   // ----- vòng lặp vẽ -----
@@ -385,6 +395,7 @@ function open(id){
     if(pop&&S.mode!=='cover'&&!opening){pop.t+=dt/.7;var s=fitScale*Math.max(.001,easeBack(Math.min(1,pop.t)));stage.scale.setScalar(s);if(pop.t>=1){pop=null;stage.scale.setScalar(fitScale);}}
     if(spin&&!pop)stage.rotation.y+=dt*.5;
     if(ctx)ctx.ticks.forEach(function(f){f(dt);});
+    if(graph&&graph.spec&&graph.spec.t==='time'&&S.mode!=='cover'){gT+=dt;if(gT>.25){gT=0;graph.update(lessons[S.idx].model,ctx);}}
     if(!tw)ctrl.update();
     R.render(scene,cam);
     if(S.mode==='book')css.render(scene,cam);
@@ -400,7 +411,7 @@ function open(id){
   S.dispose=function(){R.setAnimationLoop(null);if(ro)ro.disconnect();document.removeEventListener('keydown',key);if(ctx)ctx.destroy();ctrl.dispose();
     scene.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material){[].concat(o.material).forEach(function(m){if(m.map)m.map.dispose();m.dispose();});}});
     R.dispose();try{R.forceContextLoss();}catch(e){}el.remove();document.body.classList.remove('bk-on');};
-  S.debug={scene:scene,cam:cam,ctrl:ctrl,B:B,stage:stage,setMode:setMode,openBook:openBook,get ctx(){return ctx;},state:function(){return{mode:S.mode,idx:S.idx,flip:!!flip,opening:!!opening,tw:!!tw,pop:!!pop};}};
+  S.debug={graph:graph,scene:scene,cam:cam,ctrl:ctrl,B:B,stage:stage,setMode:setMode,openBook:openBook,get ctx(){return ctx;},state:function(){return{mode:S.mode,idx:S.idx,flip:!!flip,opening:!!opening,tw:!!tw,pop:!!pop};}};
 }
 function close(){if(S){S.dispose();S=null;}}
 window.T8BOOK={open:open,close:close,get state(){return S;}};
