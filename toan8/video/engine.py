@@ -4,6 +4,8 @@ import os, sys, math, random
 sys.path.insert(0, os.path.dirname(__file__))
 from manim import *
 from scripts import SCRIPTS
+from speech import speak, tts
+VOICE_ON = os.environ.get('T8_VOICE_OFF') != '1'
 
 FONT = 'DejaVu Sans'
 config.background_color = '#0f1626'
@@ -17,14 +19,59 @@ def para(lines, size=28, color=WHITE, width=12.5):
     if g.width > width: g.scale_to_fit_width(width)
     return g
 
+ANIM_INTRO = {
+ 'blocks': 'Các em quan sát mô hình: mỗi khối biểu diễn một đơn thức.',
+ 'tiles': 'Mỗi tấm ghép biểu diễn một hạng tử. Các em xem cách thu gọn đa thức.',
+ 'rect4': 'Diện tích hình chữ nhật lớn bằng tổng diện tích bốn hình nhỏ.',
+ 'square_sum': 'Hình vuông cạnh a cộng bê được chia thành bốn phần.',
+ 'diff_sq': 'Từ hình vuông cạnh a, ta cắt đi một hình vuông nhỏ cạnh bê.',
+ 'cube': 'Khối lập phương cạnh a cộng bê được tách thành tám khối nhỏ.',
+ 'cube:True': 'Từ khối lập phương lớn, ta bỏ đi một khối lập phương nhỏ.',
+ 'factor': 'Ta ghép các tấm thành một hình chữ nhật để phân tích đa thức thành nhân tử.',
+ 'quad': 'Các em quan sát tứ giác A Bê Xê Đê và đường chéo A Xê.',
+ 'trapezoid': 'Các em quan sát hình thang cân và các yếu tố bằng nhau của nó.',
+ 'para': 'Các em quan sát hình và các tính chất về cạnh, góc, đường chéo.',
+ 'thales:thales': 'Các em quan sát tam giác có một đường thẳng song song với một cạnh.',
+ 'thales:mid': 'Các em quan sát đường trung bình của tam giác.',
+ 'thales:bis': 'Các em quan sát đường phân giác trong tam giác.',
+ 'bars': 'Các em quan sát biểu đồ biểu diễn dữ liệu.',
+ 'bars:True': 'Các em quan sát biểu đồ hình quạt tròn.',
+ 'line': 'Các em quan sát đồ thị hàm số bậc nhất trên mặt phẳng tọa độ.',
+ 'line:True': 'Các em quan sát các đường thẳng có cùng hệ số góc.',
+ 'fraction': 'Các em quan sát đồ thị để thấy khi nào phân thức không xác định.',
+ 'balance': 'Cùng giải phương trình từng bước, giống như giữ thăng bằng một chiếc cân.',
+ 'dice': 'Cùng làm thí nghiệm gieo một con xúc xắc.',
+ 'freq': 'Cùng tung đồng xu nhiều lần và ghi lại kết quả.',
+ 'similar': 'Các em quan sát hai tam giác đồng dạng.',
+ 'pyth': 'Các em quan sát tam giác vuông và ba cạnh của nó.',
+ 'homothety': 'Các em quan sát cách phóng to một hình từ một điểm cố định.',
+ 'pyramid': 'Các em quan sát hình chóp đều và các yếu tố của nó.',
+}
+
 class Lesson(Scene):
     def construct(self):
         lid = os.environ.get('LESSON', 'b1')
         S = SCRIPTS[lid]
-        self.header = None
+        self.header = None; self.audio_end = 0
         for st in S:
             getattr(self, 'st_' + st[0])(*st[1:])
-        self.wait(1)
+        self.flush(); self.say('Chúc các em học tốt!', raw=True); self.flush(); self.wait(1)
+
+    # ---------- giọng đọc ----------
+    def flush(self, pad=0):
+        rem = self.audio_end - self.renderer.time
+        if rem > 0: self.wait(rem + pad)
+    def say(self, text, raw=False):
+        self.flush()
+        if not VOICE_ON: return
+        t = text if raw else speak(text)
+        if not t.strip(): return
+        if os.environ.get('T8_COLLECT'):
+            with open(os.environ['T8_COLLECT'], 'a', encoding='utf-8') as f: f.write(t.replace('\n', ' ') + '\n')
+            self.audio_end = self.renderer.time + .1; return
+        path, d = tts(t)
+        self.add_sound(path)
+        self.audio_end = self.renderer.time + d + .35
 
     # ---------- khung ----------
     def clear_body(self):
@@ -36,7 +83,8 @@ class Lesson(Scene):
         t = T(title, 44, YEL); s = T(sub or 'Toán 8 – Kết nối tri thức', 26, GRAY_B)
         g = VGroup(t, s).arrange(DOWN, buff=.4)
         if t.width > 12.5: t.scale_to_fit_width(12.5)
-        self.play(Write(t), run_time=2); self.play(FadeIn(s)); self.wait(2)
+        self.say('Chào các em! Hôm nay chúng ta cùng học ' + speak(title), raw=True)
+        self.play(Write(t), run_time=2); self.play(FadeIn(s)); self.flush(); self.wait(.5)
         self.play(FadeOut(s), t.animate.scale(.55).to_edge(UP, buff=.25))
         self.header = t
 
@@ -44,10 +92,12 @@ class Lesson(Scene):
         self.clear_body()
         h = T(head, 34, BLUE_).next_to(self.header, DOWN, buff=.45).to_edge(LEFT, buff=.7)
         body = para(lines).next_to(h, DOWN, buff=.35, aligned_edge=LEFT)
+        self.say(head)
         self.play(FadeIn(h, shift=RIGHT*.3))
-        for l in body:
-            self.play(FadeIn(l, shift=UP*.15), run_time=.9); self.wait(1.4 + .05*len(l.text))
-        self.wait(wait or 2.5)
+        for l, src in zip(body, lines):
+            self.say(src)
+            self.play(FadeIn(l, shift=UP*.15), run_time=.9)
+        self.flush(); self.wait(1.2)
 
     def st_formula(self, head, lines):
         self.clear_body()
@@ -55,35 +105,41 @@ class Lesson(Scene):
         fs = VGroup(*[T(l, 38, WHITE) for l in lines]).arrange(DOWN, buff=.45).next_to(h, DOWN, buff=.5)
         if fs.width > 12.5: fs.scale_to_fit_width(12.5)
         box = SurroundingRectangle(fs, color=YEL, buff=.3, corner_radius=.15)
+        self.say(head)
         self.play(FadeIn(h))
-        for f in fs: self.play(Write(f), run_time=1.5); self.wait(2)
-        self.play(Create(box)); self.wait(3)
+        for f, src in zip(fs, lines): self.say(src); self.play(Write(f), run_time=1.5)
+        self.flush(); self.play(Create(box)); self.wait(1.5)
 
     def st_example(self, q, steps):
         self.clear_body()
         h = T('Ví dụ', 34, ORANGE_).next_to(self.header, DOWN, buff=.45).to_edge(LEFT, buff=.7)
         qq = para([q], 28).next_to(h, DOWN, buff=.3, aligned_edge=LEFT)
-        self.play(FadeIn(h), FadeIn(qq)); self.wait(3)
+        self.say('Ví dụ. ' + speak(q), raw=True)
+        self.play(FadeIn(h), FadeIn(qq)); self.flush(); self.wait(1.2)
         ss = para(steps, 28, GREEN_).next_to(qq, DOWN, buff=.4, aligned_edge=LEFT)
-        for s in ss: self.play(Write(s), run_time=1.3); self.wait(2.2)
-        self.wait(2.5)
+        for s, src in zip(ss, steps): self.say(src); self.play(Write(s), run_time=1.3)
+        self.flush(); self.wait(1.5)
 
     def st_summary(self, lines):
         self.clear_body()
         h = T('Ghi nhớ', 36, YEL).next_to(self.header, DOWN, buff=.45)
         body = VGroup(*[T('• ' + l, 28) for l in lines]).arrange(DOWN, aligned_edge=LEFT, buff=.3).next_to(h, DOWN, buff=.4)
         if body.width > 12.5: body.scale_to_fit_width(12.5)
+        self.say('Ghi nhớ.', raw=True)
         self.play(FadeIn(h))
-        self.play(LaggedStart(*[FadeIn(b, shift=RIGHT*.2) for b in body], lag_ratio=.4), run_time=3)
-        self.wait(5)
+        for b, src in zip(body, lines): self.say(src); self.play(FadeIn(b, shift=RIGHT*.2), run_time=.8)
+        self.flush(); self.wait(2)
 
     def st_anim(self, key, *a):
         self.clear_body()
+        intro = ANIM_INTRO.get(key + ':' + ':'.join(map(str, a))) or ANIM_INTRO.get(key)
+        if intro: self.say(intro, raw=True)
         getattr(self, 'an_' + key)(*a)
-        self.wait(3)
+        self.flush(); self.wait(1.5)
 
     # ---------- hình động ----------
     def cap(self, s, color=WHITE):
+        self.say(s)
         c = T(s, 30, color).to_edge(DOWN, buff=.5)
         if c.width > 13: c.scale_to_fit_width(13)
         return c
@@ -160,7 +216,8 @@ class Lesson(Scene):
             big = cube(LEFT*2, 2.6, BLUE_); small = cube(LEFT*2+UR*.0+np.array([.8, .8, 0]), 1, RED)
             self.play(FadeIn(big)); self.play(FadeIn(small)); self.play(FadeOut(small))
             t = para(['a³ − b³ = (a − b)a² + (a − b)ab + (a − b)b²', '          = (a − b)(a² + ab + b²)'], 30, YEL).to_edge(DOWN, buff=.5)
-            self.play(Write(t)); self.wait(3)
+            self.say('a lập phương trừ bê lập phương bằng a trừ bê, nhân a bình phương cộng a bê cộng bê bình phương', raw=True)
+            self.play(Write(t)); self.wait(1)
 
     def an_factor(self):
         self.an_rect4('x', '2', 'x', '3', 'x² + 5x + 6 = (x + 2)(x + 3)')
@@ -269,7 +326,7 @@ class Lesson(Scene):
     def an_balance(self):
         steps = ['3x + 2 = x + 8', '3x − x = 8 − 2   (chuyển vế, đổi dấu)', '2x = 6', 'x = 3   (chia hai vế cho 2)']
         ms = VGroup(*[T(s, 36) for s in steps]).arrange(DOWN, buff=.45, aligned_edge=LEFT)
-        for m in ms: self.play(Write(m), run_time=1); self.wait(.8)
+        for m, src in zip(ms, steps): self.say(src); self.play(Write(m), run_time=1)
         self.play(Circumscribe(ms[-1], color=YEL)); self.wait(1.5)
 
     def an_dice(self, kind='outcomes'):

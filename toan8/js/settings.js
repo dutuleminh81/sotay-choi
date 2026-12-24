@@ -1,8 +1,9 @@
 /* Tùy chỉnh giao diện + thông tin tác giả, phiên bản */
 (function(){
 'use strict';
-var VER={v:'1.2.0',d:'24/12/2026',author:'GV. Lê Minh Du Tử',
-  log:[['1.2.0','24/12/2026','Gia sư AI dùng Google Gemini (tự nhập khóa API trong Tùy chỉnh, khóa chỉ lưu trên máy)'],
+var VER={v:'1.3.0',d:'24/12/2026',author:'GV. Lê Minh Du Tử',
+  log:[['1.3.0','24/12/2026','39 video lý thuyết có giọng đọc tiếng Việt, lời đọc khớp với hình'],
+       ['1.2.0','24/12/2026','Gia sư AI dùng Google Gemini (tự nhập khóa API trong Tùy chỉnh, khóa chỉ lưu trên máy)'],
        ['1.1.1','24/12/2026','Sách 3D: giữ chuột phải và kéo để di chuyển khung cảnh; sửa lỗi chữ tiếng Việt bị tách dấu trên trang sách'],
        ['1.1.0','24/12/2026','Tùy chỉnh giao diện, gia sư cho từng bài, tên tác giả và số phiên bản'],
        ['1.0.3','23/12/2026','Đồ thị động trong Sách 3D'],
