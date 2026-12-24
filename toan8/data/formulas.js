@@ -1,0 +1,13 @@
+window.T8FORM=[
+{h:'Chương I. Đa thức',l:'b1',f:[String.raw`$x^m\cdot x^n=x^{m+n}$, $\ x^m:x^n=x^{m-n}\ (m\ge n)$`,String.raw`$A(B+C)=AB+AC$`,String.raw`$(A+B)(C+D)=AC+AD+BC+BD$`]},
+{h:'Chương II. Hằng đẳng thức',l:'b6',f:[String.raw`$(a+b)^2=a^2+2ab+b^2$`,String.raw`$(a-b)^2=a^2-2ab+b^2$`,String.raw`$a^2-b^2=(a-b)(a+b)$`,String.raw`$(a+b)^3=a^3+3a^2b+3ab^2+b^3$`,String.raw`$(a-b)^3=a^3-3a^2b+3ab^2-b^3$`,String.raw`$a^3+b^3=(a+b)(a^2-ab+b^2)$`,String.raw`$a^3-b^3=(a-b)(a^2+ab+b^2)$`]},
+{h:'Chương III. Tứ giác',l:'b10',f:[String.raw`$\hat A+\hat B+\hat C+\hat D=360^\circ$`,String.raw`Hình thang: $\hat A+\hat D=180^\circ$ (hai góc kề một cạnh bên)`,String.raw`Diện tích hình thoi: $S=\dfrac{d_1d_2}{2}$; đường chéo hình vuông: $a\sqrt2$`,String.raw`Trung tuyến ứng với cạnh huyền $=\dfrac12$ cạnh huyền`]},
+{h:'Chương IV. Định lí Thalès',l:'b15',f:[String.raw`$DE\parallel BC\Rightarrow \dfrac{AD}{AB}=\dfrac{AE}{AC}=\dfrac{DE}{BC}$`,String.raw`Đường trung bình: $MN\parallel BC,\ MN=\dfrac{BC}{2}$`,String.raw`Phân giác $AD$: $\dfrac{DB}{DC}=\dfrac{AB}{AC}$`]},
+{h:'Chương V. Dữ liệu và biểu đồ',l:'b19',f:[String.raw`Góc ở tâm biểu đồ quạt: $\alpha=p\%\cdot360^\circ$`,String.raw`Tăng/giảm phần trăm: $\dfrac{b-a}{a}\cdot100\%$`]},
+{h:'Chương VI. Phân thức',l:'b21',f:[String.raw`$\dfrac AB=\dfrac CD\Leftrightarrow AD=BC$`,String.raw`$\dfrac AB=\dfrac{AM}{BM}\ (M\ne0)$`,String.raw`$\dfrac AB\pm\dfrac CD=\dfrac{AD\pm BC}{BD}$`,String.raw`$\dfrac AB\cdot\dfrac CD=\dfrac{AC}{BD}$, $\ \dfrac AB:\dfrac CD=\dfrac{AD}{BC}$`]},
+{h:'Chương VII. Phương trình, hàm số bậc nhất',l:'b25',f:[String.raw`$ax+b=0\ (a\ne0)\Leftrightarrow x=-\dfrac ba$`,String.raw`$y=ax+b$: cắt $Oy$ tại $(0;b)$, cắt $Ox$ tại $\left(-\dfrac ba;0\right)$`,String.raw`$d\parallel d'\Leftrightarrow a=a',\ b\ne b'$; $\ d$ cắt $d'\Leftrightarrow a\ne a'$`]},
+{h:'Chương VIII. Xác suất',l:'b31',f:[String.raw`$P(E)=\dfrac{\text{số kết quả thuận lợi}}{\text{số kết quả có thể}}$`,String.raw`$0\le P(E)\le1$`,String.raw`Xác suất thực nghiệm $=\dfrac{\text{số lần }E\text{ xảy ra}}{\text{số lần thử}}$`]},
+{h:'Chương IX. Tam giác đồng dạng',l:'b33',f:[String.raw`$\triangle A'B'C'\backsim\triangle ABC$: $\dfrac{A'B'}{AB}=\dfrac{B'C'}{BC}=\dfrac{C'A'}{CA}=k$`,String.raw`Tỉ số chu vi $=k$, tỉ số diện tích $=k^2$`,String.raw`Pythagore: $BC^2=AB^2+AC^2$ ($\hat A=90^\circ$)`,String.raw`Đường cao $AH$: $AH^2=BH\cdot CH$, $AB^2=BH\cdot BC$`]},
+{h:'Chương X. Hình chóp đều',l:'b38',f:[String.raw`$S_{xq}=p\cdot d$ ($p$: nửa chu vi đáy, $d$: trung đoạn)`,String.raw`$V=\dfrac13S_{\text{đáy}}\cdot h$`,String.raw`Chóp tứ giác đều: $d^2=h^2+\left(\dfrac a2\right)^2$`,String.raw`Tam giác đều cạnh $a$: $S=\dfrac{a^2\sqrt3}{4}$`]},
+{h:'Lãi kép',l:'hd1',f:[String.raw`$T=A(1+r)^n$`]}
+];
