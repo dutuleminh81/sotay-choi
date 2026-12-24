@@ -3,8 +3,9 @@
 'use strict';
 var VER={v:'1.0.0',d:'24/12/2026',author:'GV. Lê Minh Du Tử',
   log:[['1.0.0','24/12/2026','Bản đầu tiên: 32 bài, 100 câu mỗi bài, 32 video có giọng đọc, mô hình 3D và Sách 3D có đồ thị động, gia sư, tùy chỉnh giao diện']]};
+if(window.THT)VER=THT.ver; // chạy trong app ghép Tự học Toán
 window.T8VER=VER;
-var KEY='toan9.v1.settings';
+var KEY=window.THT?THT.settingsKey:'toan9.v1.settings';
 var DEF={theme:'light',fs:'md',ff:'sans',accent:'blue',width:'normal',motion:'full',q3d:'high',tutor:'on'};
 var OPT={
   theme:{t:'Chủ đề màu',o:[['light','Sáng'],['paper','Giấy ngà'],['dark','Tối'],['contrast','Tương phản cao']]},
@@ -36,7 +37,7 @@ function open(){
     return '<button data-k="'+k+'" data-v="'+x[0]+'" class="'+(cur[k]===x[0]?'on':'')+'">'+sw+esc(x[1])+'</button>';}).join('')+'</div></div>';});
   if(window.T8AI)h+=T8AI.settingsHTML();
   h+='<div class="ts-row"><button class="ts-reset">↺ Khôi phục mặc định</button></div>';
-  h+='<div class="ts-about"><b>Giới thiệu</b><p>Tự học Toán 9 – Kết nối tri thức<br>Tác giả: <b>'+esc(VER.author)+'</b><br>Phiên bản <b>'+VER.v+'</b> ('+VER.d+')</p><details><summary>Các lần cập nhật</summary><ul>'+VER.log.map(function(x){return '<li><b>'+x[0]+'</b> ('+x[1]+'): '+esc(x[2])+'</li>';}).join('')+'</ul></details></div>';
+  h+='<div class="ts-about"><b>Giới thiệu</b><p>'+(window.THT?'Tự học Toán (lớp 8, lớp 9)':'Tự học Toán 9')+' – Kết nối tri thức<br>Tác giả: <b>'+esc(VER.author)+'</b><br>Phiên bản <b>'+VER.v+'</b> ('+VER.d+')</p><details><summary>Các lần cập nhật</summary><ul>'+VER.log.map(function(x){return '<li><b>'+x[0]+'</b> ('+x[1]+'): '+esc(x[2])+'</li>';}).join('')+'</ul></details></div>';
   h+='</div></div>';
   d.innerHTML=h;document.body.appendChild(d);
   d.addEventListener('click',function(e){
@@ -50,6 +51,6 @@ function open(){
 }
 function close(){var d=document.getElementById('t8set');if(d)d.remove();}
 document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
-window.T8SET={get:function(k){return cur[k];},open:open,close:close,apply:apply};
+window.T8SET={get:function(k){return cur[k];},open:open,close:close,apply:apply,reload:function(){cur=load();apply();}};
 apply();
 })();

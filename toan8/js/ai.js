@@ -3,7 +3,7 @@
    Trang gọi thẳng tới Google (generativelanguage.googleapis.com); không qua máy chủ nào khác. */
 (function(){
 'use strict';
-var KEY='toan8.v2.gemini';
+var KEY=window.THT?THT.geminiKey:'toan8.v2.gemini';
 var API='https://generativelanguage.googleapis.com/v1beta/';
 var DEF_MODEL='gemini-flash-latest';
 var MODELS=[['gemini-flash-latest','Gemini Flash (bản mới nhất, khuyên dùng)'],['gemini-flash-lite-latest','Gemini Flash-Lite (nhanh, tiết kiệm)'],['gemini-3.8-flash','gemini-3.8-flash'],['gemini-3.5-flash-lite','gemini-3.5-flash-lite'],['gemini-3.1-pro-preview','gemini-3.1-pro-preview (mạnh, chậm hơn)']];

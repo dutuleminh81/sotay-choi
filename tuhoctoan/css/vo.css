@@ -1,0 +1,17 @@
+/* Phần vỏ của app Tự học Toán: nút đổi lớp và trang chọn lớp */
+.lop{display:inline-flex;border:1px solid #cfd5e3;border-radius:999px;overflow:hidden}
+.lop a{padding:.25rem .85rem;color:var(--mute);font-weight:600;white-space:nowrap}
+.lop a.on{background:var(--pri);color:#fff}
+html[data-theme=dark] .lop{border-color:#3a4560}
+html[data-theme=contrast] .lop{border:2px solid #000}
+body.chon .top nav,body.chon .lop,body.chon #q,body.chon #gv{display:none}
+.chonlop{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.2rem;margin:1.2rem 0}
+.chonlop a{display:block;color:#fff;border-radius:16px;padding:1.4rem 1.5rem;box-shadow:0 4px 14px #0003}
+.chonlop .l8{background:linear-gradient(120deg,#1f6a55,#154837)}
+.chonlop .l9{background:linear-gradient(120deg,#1f558f,#14305a)}
+.chonlop b{display:block;font-size:2rem;line-height:1.2}
+.chonlop p{margin:.5rem 0 1rem}
+.chonlop .bar{background:#ffffff40}.chonlop .bar i{background:#f7c948}
+.chonlop small{display:block;margin-top:.45rem;font-size:.9rem}
+.chonlop em{display:inline-block;margin-top:1rem;font-style:normal;font-weight:700;background:#f7c948;color:#1d2433;padding:.4rem 1rem;border-radius:999px}
+@media print{.lop{display:none}}
