@@ -3,7 +3,7 @@
 (function(){
 'use strict';
 var D=window.T8DATA,byId={};D.lessons.forEach(function(l){byId[l.id]=l;});
-var S={id:null,open:false,practice:null,ex:0,score:{c:0,t:0},more:null};
+var S={id:null,open:false,practice:null,ex:0,score:{c:0,t:0},more:null,hist:[],busy:null};
 var btn,panel,log,inp,chips;
 
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -43,7 +43,7 @@ function build(){
   if(btn)return;
   btn=document.createElement('button');btn.id='t8tutor-btn';btn.innerHTML='🤖 <span>Gia sư</span>';btn.title='Hỏi gia sư của bài này';btn.onclick=toggle;
   panel=document.createElement('div');panel.id='t8tutor';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Gia sư');
-  panel.innerHTML='<div class="tt-h"><div><b>🤖 Gia sư</b> <small>chạy ngay trên máy, không cần mạng</small><div class="tt-les"></div></div><button class="tt-x" aria-label="Đóng">✕</button></div>'
+  panel.innerHTML='<div class="tt-h"><div><b>🤖 Gia sư</b> <small class="tt-mode"></small><div class="tt-les"></div></div><button class="tt-x" aria-label="Đóng">✕</button></div>'
     +'<div class="tt-log" aria-live="polite"></div><div class="tt-chips"></div>'
     +'<form class="tt-in"><input type="text" placeholder="Hỏi về bài này, hoặc nhập đáp án…" aria-label="Câu hỏi"><button type="submit">Gửi</button></form>';
   document.body.appendChild(btn);document.body.appendChild(panel);
@@ -52,14 +52,17 @@ function build(){
   panel.querySelector('form').onsubmit=function(e){e.preventDefault();var t=inp.value.trim();if(!t)return;inp.value='';user(esc(t));answer(t);};
   log.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b)return;act(b.dataset.act,b.dataset.v,b);});
   chips.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b)return;user(esc(b.textContent));act(b.dataset.act,b.dataset.v,b);});
-  setChips();
+  setChips();mode();
 }
+function aiOn(){return window.T8AI&&T8AI.ready();}
+function mode(){if(!panel)return;var on=aiOn();panel.querySelector('.tt-mode').textContent=on?'✨ AI Gemini đang bật':'chạy ngay trên máy, không cần mạng';panel.classList.toggle('ai',!!on);inp.placeholder=on?'Hỏi bất kì điều gì về bài, hoặc nhập đáp án…':'Hỏi về bài này, hoặc nhập đáp án…';}
+document.addEventListener('t8ai',mode);window.addEventListener('online',mode);window.addEventListener('offline',mode);
 function setChips(){
   chips.innerHTML=[['sum','📘 Tóm tắt'],['form','🧮 Công thức'],['ex','✏️ Ví dụ'],['mis','⚠️ Lỗi hay gặp'],['prac','🎯 Luyện 1 câu'],['hint','💡 Gợi ý'],['gl','📖 Thuật ngữ']].map(function(c){return '<button data-act="'+c[0]+'">'+c[1]+'</button>';}).join('');
 }
 function bot(h,extra){var d=document.createElement('div');d.className='tt-m bot';d.innerHTML=h+(extra||'');log.appendChild(d);math(d);log.scrollTop=log.scrollHeight;return d;}
 function user(h){var d=document.createElement('div');d.className='tt-m me';d.innerHTML=h;log.appendChild(d);log.scrollTop=log.scrollHeight;}
-function toggle(){S.open=!S.open;panel.classList.toggle('on',S.open);btn.classList.toggle('on',S.open);if(S.open){if(!log.children.length)greet();setTimeout(function(){inp.focus();},50);}}
+function toggle(){S.open=!S.open;mode();panel.classList.toggle('on',S.open);btn.classList.toggle('on',S.open);if(S.open){if(!log.children.length)greet();setTimeout(function(){inp.focus();},50);}}
 function greet(){var l=L();bot('Chào em! Mình là gia sư của <b>'+esc(l.title)+'</b>. Em có thể hỏi mình về nội dung bài (ví dụ: <i>“'+esc(sampleQ(l))+'”</i>), nhờ tóm tắt, xem công thức, hoặc bấm <b>🎯 Luyện 1 câu</b> để làm bài cùng mình.');}
 function sampleQ(l){var g=D.glossary.filter(function(x){return x.l===l.id;})[0];return g?g.t+' là gì?':'Tóm tắt bài này giúp mình';}
 
@@ -131,9 +134,13 @@ function calc(t){
   try{var v=Function('"use strict";return ('+s+')')();if(typeof v==='number'&&isFinite(v))return v;}catch(e){}return null;
 }
 function fmt(v){var r=Math.round(v*1e6)/1e6;return String(r).replace('.',',');}
-function answer(t){
+function answer(t,offlineOnly){
   var n=norm(t),l=L();
   var a=asAnswer(t);if(a!==null){check(a);return;}
+  if(!offlineOnly&&aiOn()){
+    if(/^(cho (minh|em|toi) )?(luyen|lam) ?(tap|1 cau|mot cau|them|cau)|^(ra|cho) .*cau (luyen|hoi|tap)|^cau (khac|tiep)/.test(n))return act('prac');
+    if(/^(xem )?dap an$/.test(n)&&S.practice)return reveal();
+    aiAnswer(t);return;}
   if(/^(xin )?chao|^hello|^hi\b/.test(n)){bot('Chào em! Em muốn ôn phần nào của <b>'+esc(l.title)+'</b>?');return;}
   if(/cam on|thank/.test(n)){bot('Không có gì! Em cứ hỏi tiếp hoặc luyện thêm vài câu nhé 💪','<div class="tt-acts"><button data-act="prac">🎯 Luyện 1 câu</button></div>');return;}
   var cv=calc(t.replace(/^(tinh|tính)\s*/i,''));if(cv!==null){bot('<p>Kết quả: <b>'+fmt(cv)+'</b></p><p class="tt-note">(Mình tính theo thứ tự: lũy thừa → nhân, chia → cộng, trừ.)</p>');return;}
@@ -158,12 +165,52 @@ function answer(t){
   bot('<p>Mình chưa tìm thấy nội dung này trong bài. Mình là gia sư có sẵn trong trang, chỉ trả lời theo nội dung bài học, nên em thử hỏi ngắn gọn bằng từ khóa trong bài (ví dụ: <i>“'+esc(sampleQ(l))+'”</i>), hoặc chọn một nút bên dưới.</p>');
 }
 
+
+/* ---------- gia sư AI (Gemini) ---------- */
+function lessonText(l){
+  var t='BÀI: '+l.title+'\n';
+  if(l.goals&&l.goals.length)t+='Mục tiêu: '+l.goals.map(strip).join('; ')+'\n';
+  t+='LÝ THUYẾT:\n'+l.theory.map(strip).join('\n')+'\n';
+  if(l.examples&&l.examples.length)t+='VÍ DỤ:\n'+l.examples.map(function(e,i){return (i+1)+'. '+strip(e.q)+' — Lời giải: '+strip(e.a);}).join('\n')+'\n';
+  if(l.mistakes&&l.mistakes.length)t+='LỖI HAY GẶP:\n'+l.mistakes.map(strip).join('\n')+'\n';
+  var g=D.glossary.filter(function(x){return x.l===l.id;});if(g.length)t+='THUẬT NGỮ:\n'+g.map(function(x){return x.t+': '+x.d;}).join('\n')+'\n';
+  var f=(window.T8FORM||[]).filter(function(x){return x.l===l.id;});if(f.length)t+='CÔNG THỨC:\n'+[].concat.apply([],f.map(function(x){return x.f.map(strip);})).join('\n')+'\n';
+  return t.slice(0,14000);
+}
+function sysPrompt(){
+  var l=L(),p=S.practice;
+  var s='Em là gia sư Toán lớp 8 (chương trình GDPT 2018, sách Kết nối tri thức với cuộc sống) trong trang web tự học của GV. Lê Minh Du Tử. '
+   +'Người hỏi là học sinh lớp 8. Luôn trả lời bằng tiếng Việt, xưng "mình" và gọi học sinh là "em", giọng thân thiện, ngắn gọn, rõ ràng. '
+   +'Giải thích từng bước, ưu tiên gợi ý để học sinh tự nghĩ trước khi đưa lời giải đầy đủ. Chỉ dùng kiến thức trong phạm vi Toán 8 trở xuống. '
+   +'Viết công thức bằng LaTeX đặt trong $...$ (hoặc $$...$$ cho công thức riêng dòng); số thập phân dùng dấu phẩy. Có thể dùng **in đậm** và gạch đầu dòng. '
+   +'Nếu câu hỏi không liên quan đến học tập, nhẹ nhàng đưa học sinh quay lại bài học. Không hỏi hay ghi nhận thông tin cá nhân của học sinh.\n\n'
+   +'Học sinh đang học bài dưới đây; bám sát nội dung này khi trả lời:\n'+lessonText(l);
+  if(p)s+='\nHọc sinh đang làm câu luyện tập: '+strip(p.q.q)+(p.q.c?' Các lựa chọn: '+p.q.c.map(function(c,i){return String.fromCharCode(65+i)+'. '+strip(c);}).join('; '):'')
+    +'\nĐáp án đúng là: '+strip(ans(p.q))+'. KHÔNG được nói ra đáp án này; chỉ gợi ý cách làm, trừ khi học sinh đã trả lời sai hai lần hoặc xin xem đáp án.';
+  return s;
+}
+function aiAnswer(t){
+  var l=L(),id=S.id;if(S.busy){S.busy.abort();S.busy=null;}
+  S.hist.push({role:'user',text:t});if(S.hist.length>12)S.hist=S.hist.slice(-12);
+  var d=bot('<span class="tt-typing">✨ Đang suy nghĩ<i>.</i><i>.</i><i>.</i></span>');
+  var ac=window.AbortController?new AbortController():null;S.busy=ac;
+  var hist=S.hist.slice();if(hist[0].role!=='user')hist.shift();
+  T8AI.ask(sysPrompt(),hist,ac&&ac.signal).then(function(r){
+    if(S.id!==id)return;S.busy=null;S.hist.push({role:'model',text:r});
+    d.innerHTML=T8AI.md(r)+'<div class="tt-ai">✨ Trả lời bởi AI Gemini, có thể sai. Em đối chiếu lại với bài học nhé.</div>';math(d);log.scrollTop=log.scrollHeight;
+  },function(e){
+    if(e&&e.name==='AbortError')return;S.busy=null;S.hist.pop();
+    d.innerHTML='<p class="tt-note">⚠️ '+esc(e.message)+' Mình trả lời bằng gia sư có sẵn nhé:</p>';
+    answer(t,true);
+  });
+}
+
 /* ---------- gắn vào bài ---------- */
 function attach(id){
   if(!byId[id])return detach();
   if(window.T8SET&&T8SET.get('tutor')==='off'){detach();return;}
   build();btn.style.display='';
-  if(S.id!==id){var had=S.id&&log.children.length;S.id=id;S.practice=null;S.ex=0;S.more=null;
+  if(S.id!==id){var had=S.id&&log.children.length;S.id=id;S.practice=null;S.ex=0;S.more=null;S.hist=[];if(S.busy){S.busy.abort();S.busy=null;}
     panel.querySelector('.tt-les').textContent=byId[id].title;
     if(had)bot('<div class="tt-sep">Chuyển sang <b>'+esc(byId[id].title)+'</b></div>');
     else if(S.open)greet();}

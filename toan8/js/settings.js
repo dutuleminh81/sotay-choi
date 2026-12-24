@@ -1,8 +1,9 @@
 /* Tùy chỉnh giao diện + thông tin tác giả, phiên bản */
 (function(){
 'use strict';
-var VER={v:'1.1.1',d:'24/12/2026',author:'GV. Lê Minh Du Tử',
-  log:[['1.1.1','24/12/2026','Sách 3D: giữ chuột phải và kéo để di chuyển khung cảnh; sửa lỗi chữ tiếng Việt bị tách dấu trên trang sách'],
+var VER={v:'1.2.0',d:'24/12/2026',author:'GV. Lê Minh Du Tử',
+  log:[['1.2.0','24/12/2026','Gia sư AI dùng Google Gemini (tự nhập khóa API trong Tùy chỉnh, khóa chỉ lưu trên máy)'],
+       ['1.1.1','24/12/2026','Sách 3D: giữ chuột phải và kéo để di chuyển khung cảnh; sửa lỗi chữ tiếng Việt bị tách dấu trên trang sách'],
        ['1.1.0','24/12/2026','Tùy chỉnh giao diện, gia sư cho từng bài, tên tác giả và số phiên bản'],
        ['1.0.3','23/12/2026','Đồ thị động trong Sách 3D'],
        ['1.0.2','23/12/2026','Sách 3D: lật trang, mô hình nổi trên trang sách'],
@@ -39,6 +40,7 @@ function open(){
   Object.keys(OPT).forEach(function(k){h+='<div class="ts-row"><div class="ts-l">'+OPT[k].t+'</div><div class="ts-o">'+OPT[k].o.map(function(x){
     var sw=k==='accent'?'<i style="background:'+ACC[x[0]]+'"></i>':'';
     return '<button data-k="'+k+'" data-v="'+x[0]+'" class="'+(cur[k]===x[0]?'on':'')+'">'+sw+esc(x[1])+'</button>';}).join('')+'</div></div>';});
+  if(window.T8AI)h+=T8AI.settingsHTML();
   h+='<div class="ts-row"><button class="ts-reset">↺ Khôi phục mặc định</button></div>';
   h+='<div class="ts-about"><b>Giới thiệu</b><p>Tự học Toán 8 – Kết nối tri thức<br>Tác giả: <b>'+esc(VER.author)+'</b><br>Phiên bản <b>'+VER.v+'</b> ('+VER.d+')</p><details><summary>Các lần cập nhật</summary><ul>'+VER.log.map(function(x){return '<li><b>'+x[0]+'</b> ('+x[1]+'): '+esc(x[2])+'</li>';}).join('')+'</ul></details></div>';
   h+='</div></div>';
@@ -49,6 +51,7 @@ function open(){
     if(b){cur[b.dataset.k]=b.dataset.v;save();apply();d.querySelectorAll('button[data-k="'+b.dataset.k+'"]').forEach(function(x){x.classList.toggle('on',x===b);});return;}
     if(e.target.closest('.ts-reset')){cur=Object.assign({},DEF);save();apply();open();}
   });
+  if(window.T8AI)T8AI.bind(d);
   d.querySelector('.ts-x').focus();
 }
 function close(){var d=document.getElementById('t8set');if(d)d.remove();}

@@ -108,3 +108,20 @@ html[data-theme=dark] #t8tutor .tt-note,html[data-theme=dark] #t8tutor .tt-sep{c
 html[data-fs=lg] #t8tutor,html[data-fs=lg] #t8set{font-size:16.5px}html[data-fs=xl] #t8tutor,html[data-fs=xl] #t8set{font-size:18px}
 @media (max-width:600px){#t8tutor{right:6px;left:6px;bottom:6px;width:auto;height:calc(100vh - 70px)}body.bk-on #t8tutor{top:52px;left:6px;right:6px;height:calc(100vh - 64px)}#t8tutor-btn span{display:none}#t8tutor-btn{padding:.65rem .8rem}}
 @media print{#t8tutor,#t8tutor-btn,#set,#about{display:none!important}}
+/* Gia sư AI */
+#t8set .ts-note{font-size:.86rem;color:#5b6478;margin:.3rem 0}
+#t8set .ts-aik{display:flex;gap:.4rem;margin:.4rem 0;align-items:center}
+#t8set .ts-aik input{flex:1;font:inherit;padding:.4rem .6rem;border:1px solid #cfd5e3;border-radius:8px;min-width:0}
+#t8set .ts-aik select{font:inherit;padding:.3rem .5rem;border:1px solid #cfd5e3;border-radius:8px;max-width:100%}
+#t8set .ts-aik button{border:1px solid #cfd5e3;background:#fff;border-radius:8px;padding:.3rem .6rem}
+#t8set .ts-ai .ts-o button.pri-b{background:#16855b;border-color:#16855b;color:#fff}
+#t8set .ai-msg{font-weight:600}
+html[data-theme=dark] #t8set .ts-note{color:#9aa3b8}
+html[data-theme=dark] #t8set .ts-aik input,html[data-theme=dark] #t8set .ts-aik select,html[data-theme=dark] #t8set .ts-aik button{background:#232b3d;color:#e6e9f0;border-color:#3a4560}
+#t8tutor.ai .tt-h{background:linear-gradient(120deg,var(--pri),#7a3cc7)}
+#t8tutor .tt-typing{color:#5b6478;font-style:italic}
+#t8tutor .tt-typing i{animation:ttb 1.2s infinite;font-style:normal}#t8tutor .tt-typing i:nth-child(2){animation-delay:.2s}#t8tutor .tt-typing i:nth-child(3){animation-delay:.4s}
+@keyframes ttb{0%,60%,100%{opacity:.2}30%{opacity:1}}
+#t8tutor .tt-ai{margin-top:.4rem;font-size:.75rem;color:#7a3cc7}
+#t8tutor .tt-m code{background:#eef1f7;border-radius:4px;padding:0 .25rem}
+html[data-theme=dark] #t8tutor .tt-ai{color:#c6a6ff}
