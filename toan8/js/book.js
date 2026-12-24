@@ -49,9 +49,9 @@ function paperCanvas(side,pno){
   var ox=side==='R'?1000:0, go=g.createLinearGradient(ox,0,side==='R'?960:40,0);
   go.addColorStop(0,'rgba(110,80,40,.12)');go.addColorStop(1,'rgba(110,80,40,0)');g.fillStyle=go;g.fillRect(side==='R'?960:0,0,40,1350);
   if(side==='R'&&pno){
-    g.fillStyle='#8a7a66';g.font='italic 30px Georgia,"Times New Roman",serif';g.textAlign='right';g.fillText('Sách 3D · Toán 8',930,62);
+    g.fillStyle='#8a7a66';g.font='italic 30px Cambria,"Times New Roman","Noto Serif","DejaVu Serif",serif';g.textAlign='right';g.fillText('Sách 3D · Toán 8',930,62);
     g.strokeStyle='rgba(138,122,102,.35)';g.lineWidth=2;g.beginPath();g.moveTo(70,82);g.lineTo(930,82);g.stroke();
-    g.font='30px Georgia,"Times New Roman",serif';g.fillText(String(pno),930,1305);
+    g.font='30px Cambria,"Times New Roman","Noto Serif","DejaVu Serif",serif';g.fillText(String(pno),930,1305);
   }
   return c;
 }
@@ -72,9 +72,9 @@ function coverTexture(){
   // hệ trục và đồ thị y = ax + b
   g.save();g.translate(250,390);g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=3;
   arrow(g,-150,0,170,0);arrow(g,0,150,0,-170);
-  g.fillStyle=Wt;g.font='italic 26px Georgia,serif';g.fillText('x',172,30);g.fillText('y',14,-160);g.fillText('O',-28,28);
+  g.fillStyle=Wt;g.font='italic 26px Cambria,"Times New Roman","Noto Serif","DejaVu Serif",serif';g.fillText('x',172,30);g.fillText('y',14,-160);g.fillText('O',-28,28);
   g.strokeStyle=Y;g.lineWidth=6;g.beginPath();g.moveTo(-130,120);g.lineTo(140,-150);g.stroke();
-  g.fillStyle=Y;g.font='italic 30px Georgia,serif';g.fillText('y = ax + b',40,-60);g.restore();
+  g.fillStyle=Y;g.font='italic 30px Cambria,"Times New Roman","Noto Serif","DejaVu Serif",serif';g.fillText('y = ax + b',40,-60);g.restore();
   // định lí Pythagore: tam giác vuông với ba hình vuông
   g.save();g.translate(690,420);g.lineWidth=3;
   var a=90,b=120;g.strokeStyle=Wt;
@@ -82,18 +82,18 @@ function coverTexture(){
   g.strokeRect(0,0,b,b);g.strokeRect(-a,-a,a,a);
   g.save();g.beginPath();g.moveTo(b,0);g.lineTo(0,-a);g.lineTo(a,-a-b);g.lineTo(b+a,-b);g.closePath();g.fillStyle='rgba(247,201,72,.25)';g.fill();g.strokeStyle=Y;g.stroke();g.restore();
   g.strokeStyle=Wt;g.strokeRect(0,-14,14,14);
-  g.fillStyle=Wt;g.font='italic 28px Georgia,serif';g.fillText('a²',40,70);g.fillText('b²',-60,-35);g.fillStyle=Y;g.fillText('c²',95,-95);g.restore();
+  g.fillStyle=Wt;g.font='italic 28px Cambria,"Times New Roman","Noto Serif","DejaVu Serif",serif';g.fillText('a²',40,70);g.fillText('b²',-60,-35);g.fillStyle=Y;g.fillText('c²',95,-95);g.restore();
   // hình chóp tứ giác đều
   g.save();g.translate(800,760);g.strokeStyle=Wt;g.lineWidth=3;
   var A=[-110,40],B=[40,60],Cc=[110,10],Dd=[-40,-10],S_=[0,-190];
   line(g,A,B);line(g,B,Cc);line(g,A,S_);line(g,B,S_);line(g,Cc,S_);
   g.setLineDash([10,9]);line(g,A,Dd);line(g,Dd,Cc);line(g,Dd,S_);g.strokeStyle=Y;line(g,S_,[0,25]);g.setLineDash([]);g.restore();
   // hằng đẳng thức
-  g.fillStyle=Y;g.font='italic 40px Georgia,"Times New Roman",serif';g.textAlign='left';g.fillText('(a + b)² = a² + 2ab + b²',70,690);
+  g.fillStyle=Y;g.font='italic 40px Cambria,"Times New Roman","Noto Serif","DejaVu Serif",serif';g.textAlign='left';g.fillText('(a + b)² = a² + 2ab + b²',70,690);
   // biểu đồ cột nhỏ
   g.save();g.translate(80,860);[70,120,90,150,110].forEach(function(hh,i){g.fillStyle=i===3?Y:'rgba(255,255,255,.75)';g.fillRect(i*44,-hh,30,hh);});g.fillStyle=Wt;g.fillRect(-6,0,230,3);g.restore();
   // tiêu đề
-  g.fillStyle=Wt;g.font='bold 250px Georgia,"Times New Roman",serif';g.textAlign='left';g.fillText('Toán 8',60,1130);
+  g.fillStyle=Wt;g.font='bold 250px Cambria,"Times New Roman","Noto Serif","DejaVu Serif",serif';g.textAlign='left';g.fillText('Toán 8',60,1130);
   g.fillStyle=Y;g.font='bold 36px "Segoe UI",system-ui,sans-serif';
   spaced(g,'KẾT NỐI TRI THỨC VỚI CUỘC SỐNG',75,1195,4);
   g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,1250,w,170);
@@ -221,7 +221,7 @@ function ui(){
    +'<a class="bk-pill bk-back" href="#/">← Trang chính</a>'
    +'<a class="bk-pill bk-les" href="#/">🎬 Video &amp; 100 câu luyện tập</a>'
    +'<button class="bk-pill bk-set" title="Tùy chỉnh giao diện">⚙</button>'
-   +'<div class="bk-coverbar"><div class="bk-tip">Sách 3D Toán 8 · nhấn để mở sách</div><button class="bk-open">Mở sách</button></div>'
+   +'<div class="bk-coverbar"><div class="bk-tip">Sách 3D Toán 8 · nhấn để mở sách · giữ chuột phải và kéo để di chuyển khung cảnh</div><button class="bk-open">Mở sách</button></div>'
    +'<div class="bk-split"><div class="bk-sp-head"></div><div class="bk-sp-tools"></div><div class="bk-sp-body"></div></div>'
    +'<div class="bk-bars"><div class="bk-ctl"><span class="bk-own"></span><span class="bk-mctl"></span></div>'
    +'<nav class="bk-nav"><button data-a="toc" title="Mục lục">☰</button><button data-a="prev" title="Bài trước">‹</button><span class="bk-cur"></span><button data-a="next" title="Bài sau">›</button><i></i>'
@@ -249,6 +249,25 @@ function open(id){
   buildDesk(scene);
   var B=buildBook(scene);
   var ctrl=new T.OrbitControls(cam,cv);ctrl.enableDamping=true;ctrl.dampingFactor=.08;
+  ctrl.screenSpacePanning=true;
+  // Giữ chuột phải (hoặc chuột giữa) và kéo ở bất kì đâu trong khung để di chuyển khung cảnh, kể cả khi con trỏ nằm trên trang sách.
+  var pan=null;
+  el.addEventListener('contextmenu',function(e){if(!e.target.closest('input,textarea'))e.preventDefault();});
+  el.addEventListener('pointerdown',function(e){
+    if(e.button!==2&&e.button!==1)return;
+    if(!e.target.closest('.bk-stage'))return;
+    e.preventDefault();e.stopPropagation();
+    if(tw)return;
+    pan={x:e.clientX,y:e.clientY,id:e.pointerId};el.classList.add('bk-panning');
+  },true);
+  function panMove(e){if(!pan)return;var dx=e.clientX-pan.x,dy=e.clientY-pan.y;pan.x=e.clientX;pan.y=e.clientY;
+    var dist=cam.position.distanceTo(ctrl.target),s=2*dist*Math.tan(cam.fov*Math.PI/360)/Math.max(1,cv.clientHeight);
+    var rx=new T.Vector3(),uy=new T.Vector3();cam.matrix.extractBasis(rx,uy,new T.Vector3());
+    var off=rx.multiplyScalar(-dx*s).add(uy.multiplyScalar(dy*s));
+    var nt=ctrl.target.clone().add(off);nt.x=Math.max(-25,Math.min(25,nt.x));nt.y=Math.max(-3,Math.min(12,nt.y));nt.z=Math.max(-20,Math.min(20,nt.z));
+    off.copy(nt).sub(ctrl.target);cam.position.add(off);ctrl.target.add(off);ctrl.update();}
+  function panEnd(){if(pan){pan=null;el.classList.remove('bk-panning');}}
+  window.addEventListener('pointermove',panMove);window.addEventListener('pointerup',panEnd);window.addEventListener('blur',panEnd);
 
   var lessons=D.lessons.slice();
   S={lessons:lessons,idx:0,mode:'cover',el:el};
@@ -332,7 +351,7 @@ function open(id){
     return{p:t.clone().add(dir.multiplyScalar(k*1.2)),t:t};}
   function toModel(d){var mv=modelView();tweenTo(mv.p,mv.t,d);}
   function limits(m){
-    if(m==='book'||m==='cover'){ctrl.enablePan=false;ctrl.minDistance=8;ctrl.maxDistance=70;ctrl.minPolarAngle=.05;ctrl.maxPolarAngle=1.2;ctrl.minAzimuthAngle=-.9;ctrl.maxAzimuthAngle=.9;}
+    if(m==='book'||m==='cover'){ctrl.enablePan=true;ctrl.minDistance=8;ctrl.maxDistance=70;ctrl.minPolarAngle=.05;ctrl.maxPolarAngle=1.2;ctrl.minAzimuthAngle=-.9;ctrl.maxAzimuthAngle=.9;}
     else{ctrl.enablePan=true;ctrl.minDistance=1.5;ctrl.maxDistance=45;ctrl.minPolarAngle=0;ctrl.maxPolarAngle=1.52;ctrl.minAzimuthAngle=-Infinity;ctrl.maxAzimuthAngle=Infinity;}
   }
 
@@ -416,7 +435,7 @@ function open(id){
   if(id)setTimeout(function(){if(S&&S.mode==='cover')openBook(S.idx);},350);
   S.dispose=function(){R.setAnimationLoop(null);if(ro)ro.disconnect();document.removeEventListener('keydown',key);if(ctx)ctx.destroy();ctrl.dispose();
     scene.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material){[].concat(o.material).forEach(function(m){if(m.map)m.map.dispose();m.dispose();});}});
-    R.dispose();try{R.forceContextLoss();}catch(e){}el.remove();document.body.classList.remove('bk-on');};
+    window.removeEventListener('pointermove',panMove);window.removeEventListener('pointerup',panEnd);window.removeEventListener('blur',panEnd);R.dispose();try{R.forceContextLoss();}catch(e){}el.remove();document.body.classList.remove('bk-on');};
   S.debug={graph:graph,scene:scene,cam:cam,ctrl:ctrl,B:B,stage:stage,setMode:setMode,openBook:openBook,get ctx(){return ctx;},state:function(){return{mode:S.mode,idx:S.idx,flip:!!flip,opening:!!opening,tw:!!tw,pop:!!pop};}};
 }
 function close(){if(S){S.dispose();S=null;}}

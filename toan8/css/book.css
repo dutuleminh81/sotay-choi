@@ -36,11 +36,11 @@ body.bk-on{overflow:hidden}
 .bk-cur{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(380px,48vw);padding:0 .3rem}
 .bk-cur b{color:#c0502a;margin-right:.35rem}
 /* trang sách HTML */
-.bk-page{box-sizing:border-box;padding:30px 40px 38px 46px;overflow-y:auto;pointer-events:auto;font:15px/1.55 Georgia,"Times New Roman",serif;color:#2c241d;background:transparent;scrollbar-width:thin;scrollbar-color:#cdb894 transparent}
+.bk-page{box-sizing:border-box;padding:30px 40px 38px 46px;overflow-y:auto;pointer-events:auto;font:15px/1.55 Cambria,"Times New Roman","Noto Serif","DejaVu Serif",serif;color:#2c241d;background:transparent;scrollbar-width:thin;scrollbar-color:#cdb894 transparent}
 .bk-page .bk-run{display:flex;justify-content:space-between;font-style:italic;font-size:13px;color:#8a7a66;border-bottom:1px solid rgba(138,122,102,.35);padding-bottom:4px;margin-bottom:12px}
 .bk-kick{font:600 12px/1.3 system-ui,"Segoe UI",sans-serif;letter-spacing:.06em;color:#c0502a;margin-top:2px}
-.bk-page h2,.bk-split h2{font:700 25px/1.25 Georgia,"Times New Roman",serif;margin:4px 0 8px;color:#22201c;border-bottom:2px solid #c0502a;padding-bottom:4px;display:inline-block}
-.bk-page h3,.bk-split h3{font:700 17px Georgia,serif;margin:14px 0 6px;color:#1b5a47}
+.bk-page h2,.bk-split h2{font:700 25px/1.25 Cambria,"Times New Roman","Noto Serif","DejaVu Serif",serif;margin:4px 0 8px;color:#22201c;border-bottom:2px solid #c0502a;padding-bottom:4px;display:inline-block}
+.bk-page h3,.bk-split h3{font:700 17px Cambria,"Times New Roman","Noto Serif","DejaVu Serif",serif;margin:14px 0 6px;color:#1b5a47}
 .bk-goal{font-style:italic;color:#5b5046;margin:4px 0 8px}
 .bk-page p,.bk-split p{margin:.45em 0}
 .bk-page .box,.bk-split .box{background:rgba(250,226,180,.42);border:1px solid #e2c48f;border-radius:8px;padding:.5rem .8rem;margin:.5rem 0}
@@ -54,7 +54,7 @@ body.bk-on{overflow:hidden}
 .bk-go a{color:#c0502a;font-weight:700;text-decoration:none;font-family:system-ui,"Segoe UI",sans-serif;font-size:14px}
 .bk-page .katex{font-size:1.05em}
 /* chú thích hình ở trang phải */
-.bk-cap{box-sizing:border-box;padding:8px 6px 0 6px;font:14px/1.45 Georgia,"Times New Roman",serif;color:#2c241d;pointer-events:auto;overflow:hidden}
+.bk-cap{box-sizing:border-box;padding:8px 6px 0 6px;font:14px/1.45 Cambria,"Times New Roman","Noto Serif","DejaVu Serif",serif;color:#2c241d;pointer-events:auto;overflow:hidden}
 .bk-fig{font-size:18px;color:#22201c}
 .bk-cap .bk-hint{font-style:italic;color:#6b5d50;margin:3px 0 6px;font-size:14px}
 .bk-cap .bk-info{font-family:system-ui,"Segoe UI",sans-serif;font-size:13.5px;background:rgba(255,255,255,.55);border:1px solid #e0cfb3;border-radius:8px;padding:6px 10px;color:#2a2f3a}
@@ -67,7 +67,7 @@ body.bk-on{overflow:hidden}
 /* chia đôi */
 .bk-split{display:none}
 #bk.m-split .bk-stage{bottom:auto;height:54%}
-#bk.m-split .bk-split{display:block;position:absolute;left:0;right:0;bottom:0;top:54%;overflow-y:auto;background:#fbf4e6;border-top:3px solid #2c241d;padding:14px 18px 90px;font:15.5px/1.55 Georgia,"Times New Roman",serif;color:#2c241d}
+#bk.m-split .bk-split{display:block;position:absolute;left:0;right:0;bottom:0;top:54%;overflow-y:auto;background:#fbf4e6;border-top:3px solid #2c241d;padding:14px 18px 90px;font:15.5px/1.55 Cambria,"Times New Roman","Noto Serif","DejaVu Serif",serif;color:#2c241d}
 #bk.m-split .bk-bars .bk-ctl{display:none}
 .bk-sp-tools{display:flex;flex-direction:column;gap:8px;margin:8px 0 10px}
 .bk-sp-tools .bk-ctl{justify-content:flex-start;max-width:none}
@@ -77,10 +77,10 @@ body.bk-on{overflow:hidden}
 /* mục lục */
 .bk-toc{position:absolute;top:0;right:0;bottom:0;width:min(400px,92vw);background:#fbf4e6;box-shadow:-6px 0 24px rgba(40,20,0,.35);transform:translateX(105%);transition:transform .3s;display:flex;flex-direction:column;z-index:5}
 .bk-toc.on{transform:none}
-.bk-toc-h{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #e6d6bb;font:700 18px Georgia,serif}
+.bk-toc-h{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #e6d6bb;font:700 18px Cambria,"Times New Roman","Noto Serif","DejaVu Serif",serif}
 .bk-toc-b{overflow-y:auto;padding:6px 12px 30px}
 .bk-toc-b h4{font:700 13px system-ui,sans-serif;color:#c0502a;margin:14px 4px 4px;text-transform:uppercase;letter-spacing:.03em}
-#bk .bk-toc-b button{display:block;width:100%;text-align:left;border:0;box-shadow:none;background:transparent;border-radius:8px;padding:.35rem .6rem;font:14.5px Georgia,serif}
+#bk .bk-toc-b button{display:block;width:100%;text-align:left;border:0;box-shadow:none;background:transparent;border-radius:8px;padding:.35rem .6rem;font:14.5px Cambria,"Times New Roman","Noto Serif","DejaVu Serif",serif}
 #bk .bk-toc-b button:hover{background:#f1e2cc}
 #bk .bk-toc-b button.on{background:#3b4352;color:#fff}
 @media (max-width:640px){.bk-les{font-size:12px!important;padding:.3rem .6rem!important}.bk-cur{max-width:34vw}#bk .bk-nav button{padding:.3rem .45rem}.bk-ctl label{font-size:12.5px}.bk-ctl input[type=range]{width:80px}}
@@ -97,3 +97,5 @@ body.bk-on{overflow:hidden}
 .bk-sp-tools .bk-graph{position:static;width:auto;box-shadow:none}
 .bk-sp-tools .bk-graph canvas{height:200px}
 #bk .bk-nav button[data-a="graph"].on{background:#3b4352;color:#fff}
+
+#bk.bk-panning,#bk.bk-panning *{cursor:grabbing!important;user-select:none}
