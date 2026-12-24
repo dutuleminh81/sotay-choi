@@ -121,8 +121,13 @@ def read_math(tok, lead=False):
     return ' '.join(out)
 
 
+PRE = [('ax + by', 'a x + b y'), ('− Sx', '− S x'), ('= −½', '= âm ½'), (')/(2a)', '), tất cả chia 2a'), (')/2 ', '), tất cả chia 2 '), ('sin²', 'sin bình phương '), ('cos²', 'cô sin bình phương '), ('Δ′', ' đen ta phẩy '), ('Δ', ' đen ta '), ('∛', ' căn bậc ba của '), ('α', ' an pha '),
+       ('n(Ω)', 'nờ của ô mê ga'), ('n(E)', 'nờ của E'), ('Ω', ' ô mê ga '), ('sđ ', 'số đo '), ('OO′', 'O O phẩy'), ('∠', ' góc ')]
 def speak(s):
     """Chuyển một dòng chữ trên video thành câu đọc."""
+    for k, v in PRE: s = s.replace(k, v)
+    s = re.sub(r'\bcos\b', 'cô sin', s); s = re.sub(r'\btan\b', 'tang', s); s = re.sub(r'\bcot\b', 'cô tang', s)
+    s = s.replace("√(", '√ (').replace('n/360', 'nờ phần 360').replace('n/180', 'nờ phần 180')
     s = s.replace('…', '...').replace('–', ',').replace('—', ',').replace('•', '').replace('"', '').replace('“', '').replace('”', '')
     for k, v in FRAC.items(): s = s.replace(k, ' ' + v + ' ')
     s = s.replace('S đáy', 'Sđáy')
