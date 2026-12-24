@@ -389,7 +389,7 @@ MODELS.sphere={
 };
 /* ===== Trải nghiệm ===== */
 MODELS.mix={
- setup:function(c){c.view(v(0,5,9),v(0,1.5,0));c.slider('a','Nồng độ loại I (%)',0,30,1,5);c.slider('b','Nồng độ loại II (%)',0,60,1,20);c.slider('x','Loại I (g)',0,300,10,200);c.slider('y','Loại II (g)',0,300,10,100);
+ setup:function(c){c.view(v(0,5.5,12.5),v(0,2.6,0));c.slider('a','Nồng độ loại I (%)',0,30,1,5);c.slider('b','Nồng độ loại II (%)',0,60,1,20);c.slider('x','Loại I (g)',0,300,10,200);c.slider('y','Loại II (g)',0,300,10,100);
   c.hint('nồng độ sau khi trộn luôn nằm giữa hai nồng độ ban đầu. Tìm lượng mỗi loại để được đúng nồng độ cần pha.');},
  build:function(c,p){function cup(x,m,q,lab){var h=m/600*4,g=c.mesh(new T.CylinderGeometry(.95,.85,4.2,32,1,true),0xbfe3ff,{transparent:true,opacity:.18,side:T.DoubleSide});g.position.set(x,2.1,0);if(h>.01){var col=new T.Color(0xd8f0ff).lerp(new T.Color(0x1546c0),Math.min(1,q/45));var l=c.mesh(new T.CylinderGeometry(.86,.82,h,32),col,{transparent:true,opacity:.85});l.position.set(x,h/2+.02,0);}c.label(lab,v(x,4.7,0),'#fff',.45);c.label(f1(q)+'%',v(x,h+.4,.9),'#f6d55c',.42);}
   var M=p.x+p.y,s=p.a*p.x/100+p.b*p.y/100;cup(-3.4,p.x,p.a,'Loại I');cup(0,p.y,p.b,'Loại II');cup(3.6,M,M?s/M*100:0,'Hỗn hợp');
@@ -400,7 +400,7 @@ MODELS.gene={
   c.button('Lai 100 cây con',function(){for(var i=0;i<100;i++){var g=G[c.params.p1][Math.random()<.5?0:1]+G[c.params.p2][Math.random()<.5?0:1];c.cnt[g==='aa'?1:0]++;}c.rebuild();});
   c.hint('gene A (trội, hạt vàng) lấn át gene a (lặn, hạt xanh). Lai $Aa\\times Aa$: xác suất cây con hạt vàng là $\\frac34$.');},
  reset:function(c){c.cnt=[0,0];},
- build:function(c,p){var g1=c.G[p.p1],g2=c.G[p.p2],k=0;for(var i=0;i<2;i++){c.label(g1[i],v(-1.1+i*2.2,.5,-2.6),'#8db7ff',.7);c.label(g2[i],v(-3,.5,-1.1+i*2.2),'#ffcf9a',.7);for(var j=0;j<2;j++){var g=[g1[j],g2[i]].sort().join(''),dom=g!=='aa';if(dom)k++;c.box(2,.2,2,0x3b4352,v(-1.1+j*2.2,.1,-1.1+i*2.2));var s=c.mesh(new T.SphereGeometry(.55,24,18),dom?0xf2c230:0x3fa34d);s.position.set(-1.1+j*2.2,.75,-1.1+i*2.2);c.label(g,v(-1.1+j*2.2,1.7,-1.1+i*2.2));}}
+ build:function(c,p){var g1=c.G[p.p1],g2=c.G[p.p2],k=0;for(var i=0;i<2;i++){c.label(g1[i],v(-1.1+i*2.2,.5,-4),'#8db7ff',.7);c.label(g2[i],v(-3,.5,-1.1+i*2.2),'#ffcf9a',.7);for(var j=0;j<2;j++){var g=[g1[j],g2[i]].sort().join(''),dom=g!=='aa';if(dom)k++;c.box(2,.2,2,0x3b4352,v(-1.1+j*2.2,.1,-1.1+i*2.2));var s=c.mesh(new T.SphereGeometry(.55,24,18),dom?0xf2c230:0x3fa34d);s.position.set(-1.1+j*2.2,.75,-1.1+i*2.2);c.label(g,v(-1.1+j*2.2,.4,-.2+i*2.2),'#fff',.42);}}
   var N=c.cnt[0]+c.cnt[1];c.info('Bố $'+g1+'$ × mẹ $'+g2+'$: $4$ kết quả đồng khả năng, $'+k+'$ kết quả hạt vàng<br>$P(\\text{hạt vàng})=\\frac{'+k+'}4$'+(N?'; lai $'+N+'$ cây: $'+c.cnt[0]+'$ vàng, tần suất $'+f2(c.cnt[0]/N)+'$':''));}
 };
 window.T8M={mount:mount,makeCtx:makeCtx,models:MODELS,glOK:glOK};

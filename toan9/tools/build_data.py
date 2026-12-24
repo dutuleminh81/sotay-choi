@@ -97,6 +97,13 @@ for L in lessons:
         if len(set(q['c'])) != 4: errs.append(f"{L['id']} mc{i}: phương án trùng")
 for g in GLOSSARY:
     if g[2] not in ids: errs.append('thuật ngữ trỏ bài không có: ' + g[2])
+# '<' ngay trước chữ cái trong $...$ sẽ bị trình duyệt hiểu là thẻ HTML: đổi thành \\lt
+def fix_lt(x):
+    if isinstance(x, str): return re.sub(r'\$[^$]*\$', lambda m: m.group(0).replace('<', r'\lt '), x)
+    if isinstance(x, dict): return {k: fix_lt(v) for k, v in x.items()}
+    if isinstance(x, list): return [fix_lt(v) for v in x]
+    return x
+lessons = fix_lt(lessons)
 if errs:
     print('\n'.join(errs)); sys.exit(1)
 out = 'window.T8DATA=' + json.dumps(dict(chapters=CHAPTERS, lessons=lessons,
