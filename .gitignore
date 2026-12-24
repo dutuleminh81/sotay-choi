@@ -1,3 +1,6 @@
 dist/Toan8-web.zip
 toan8/video/tts_cache/
 __pycache__/
+toan9/video/tts_cache/
+toan9/video/media/
+dist/Toan9-web.zip
