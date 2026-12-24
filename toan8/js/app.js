@@ -121,7 +121,7 @@ function lesson(id){
   if(l.bank)app.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){showPart(+b.dataset.p);};});
   showPart(0);
   var vd=document.getElementById('vid');
-  if(vd)vd.addEventListener('error',function(){document.getElementById('vidmsg').style.display='block';},true);
+  if(vd)vd.addEventListener('error',function(){var m=document.getElementById('vidmsg');if(m)m.style.display='block';},true);
   if(l.model&&window.T8M)curModel=T8M.mount(document.getElementById('m3d'),l.model);
 }
 
@@ -177,6 +177,7 @@ function notFound(){app.innerHTML='<h1>Không tìm thấy trang</h1><p><a href="
 function route(){
   disposeModel(); clearInterval(timer);
   var p=(location.hash.replace(/^#\/?/,'')||'').split('/');
+  if(window.T8TUTOR){if(p[0]==='bai'||p[0]==='sach')T8TUTOR.attach(p[1]||'');else T8TUTOR.detach();}
   if(p[0]==='sach'){if(window.T8BOOK)T8BOOK.open(p[1]);return;}
   if(window.T8BOOK)T8BOOK.close();
   if(!p[0])home();
@@ -193,6 +194,9 @@ function route(){
 document.getElementById('q').addEventListener('keydown',function(e){if(e.key==='Enter'&&this.value.trim())location.hash='#/tim/'+encodeURIComponent(this.value.trim());});
 document.getElementById('gv').onclick=function(){document.body.classList.toggle('gv');store('gv',document.body.classList.contains('gv'));};
 if(store('gv'))document.body.classList.add('gv');
+document.getElementById('set').onclick=function(){T8SET.open();};
+document.getElementById('about').onclick=function(){T8SET.open();setTimeout(function(){var a=document.querySelector('#t8set .ts-about');if(a)a.scrollIntoView();},30);};
+if(window.T8VER)document.getElementById('ver').textContent=T8VER.v;
 window.addEventListener('hashchange',route);
 window.T8APP={byId:byId,parseNum:parseNum};
 route();

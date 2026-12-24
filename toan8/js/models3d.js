@@ -63,7 +63,7 @@ function mount(el,key){
   var cv=el.querySelector('canvas');
   var R;
   try{R=new T.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});}catch(e){el.innerHTML='<div class="nogl">Không khởi tạo được đồ họa 3D trên máy này. Phần còn lại của bài vẫn dùng bình thường.</div>';return null;}
-  R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  R.setPixelRatio(window.T8SET&&T8SET.get('q3d')==='low'?1:Math.min(window.devicePixelRatio||1,2));
   var scene=new T.Scene(); scene.background=new T.Color(0x0f1626);
   var cam=new T.PerspectiveCamera(45,1,0.1,500);
   scene.add(new T.HemisphereLight(0xffffff,0x334466,1.6));

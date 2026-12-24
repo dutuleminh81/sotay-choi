@@ -97,8 +97,11 @@ function coverTexture(){
   g.fillStyle=Y;g.font='bold 36px "Segoe UI",system-ui,sans-serif';
   spaced(g,'KẾT NỐI TRI THỨC VỚI CUỘC SỐNG',75,1195,4);
   g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,1250,w,170);
-  g.fillStyle=Wt;g.font='bold 32px "Segoe UI",system-ui,sans-serif';spaced(g,'TỰ HỌC · 10 CHƯƠNG · 39 BÀI',70,1345,3);
-  g.textAlign='right';g.font='30px "Segoe UI",system-ui,sans-serif';g.fillText('Lý thuyết + mô hình 3D',w-60,1345);
+  g.fillStyle=Wt;g.font='bold 32px "Segoe UI",system-ui,sans-serif';spaced(g,'TỰ HỌC · 10 CHƯƠNG · 39 BÀI',70,1325,3);
+  g.textAlign='right';g.font='30px "Segoe UI",system-ui,sans-serif';g.fillText('Lý thuyết + mô hình 3D',w-60,1325);
+  var VV=window.T8VER||{author:'GV. Lê Minh Du Tử',v:''};
+  g.textAlign='left';g.fillStyle=Y;g.font='bold 30px "Segoe UI",system-ui,sans-serif';g.fillText('Tác giả: '+VV.author,72,1385);
+  g.textAlign='right';g.fillStyle='rgba(255,255,255,.8)';g.font='26px "Segoe UI",system-ui,sans-serif';if(VV.v)g.fillText('Phiên bản '+VV.v,w-60,1385);
   // gáy sách tối
   var sp=g.createLinearGradient(0,0,40,0);sp.addColorStop(0,'rgba(0,0,0,.35)');sp.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sp;g.fillRect(0,0,40,h);
   return tex(c);
@@ -217,6 +220,7 @@ function ui(){
    +'<div class="bk-hud"></div></div>'
    +'<a class="bk-pill bk-back" href="#/">← Trang chính</a>'
    +'<a class="bk-pill bk-les" href="#/">🎬 Video &amp; 100 câu luyện tập</a>'
+   +'<button class="bk-pill bk-set" title="Tùy chỉnh giao diện">⚙</button>'
    +'<div class="bk-coverbar"><div class="bk-tip">Sách 3D Toán 8 · nhấn để mở sách</div><button class="bk-open">Mở sách</button></div>'
    +'<div class="bk-split"><div class="bk-sp-head"></div><div class="bk-sp-tools"></div><div class="bk-sp-body"></div></div>'
    +'<div class="bk-bars"><div class="bk-ctl"><span class="bk-own"></span><span class="bk-mctl"></span></div>'
@@ -234,7 +238,7 @@ function open(id){
   document.body.classList.add('bk-on');
   var el=ui(),cv=el.querySelector('.bk-gl'),cssBox=el.querySelector('.bk-css');
   var R=new T.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});
-  R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+  var LOW=window.T8SET&&T8SET.get('q3d')==='low';R.setPixelRatio(LOW?1:Math.min(window.devicePixelRatio||1,2));R.shadowMap.enabled=!LOW;R.shadowMap.type=T.PCFSoftShadowMap;
   var css=new T.CSS3DRenderer();cssBox.appendChild(css.domElement);css.domElement.style.pointerEvents='none';
   var scene=new T.Scene();scene.background=new T.Color(0x8a6343);scene.fog=new T.Fog(0x8a6343,70,140);
   var cam=new T.PerspectiveCamera(36,1,.1,400);
@@ -281,6 +285,7 @@ function open(id){
   function load(i){
     if(ctx){ctx.destroy();ctx=null;}
     S.idx=i;var l=lessons[i],c=chapOf(l.chap);
+    if(window.T8TUTOR)T8TUTOR.attach(l.id);
     try{localStorage.setItem(LS+'last',l.id);}catch(e){}
     var pno=2*i+2,fig='Hình '+(c.n<=10?c.n:c.code)+'.'+(1+lessons.filter(function(x,j){return j<i&&x.chap===l.chap;}).length);
     B.setPaper(pno+1);
@@ -367,6 +372,7 @@ function open(id){
     else if(a==='graph'){gOff=gOff==='1'?'0':'1';try{localStorage.setItem(LS+'graph',gOff);}catch(e){}applyGraph();size();if(S.mode==='book'){var bv=bookView();tweenTo(bv.p,bv.t,.6);}}
     else if(m){if(S.mode==='cover')openBook(S.idx,m);else setMode(m);}
   });
+  el.querySelector('.bk-set').onclick=function(){if(window.T8SET)T8SET.open();};
   el.querySelector('[data-a="tocx"]').onclick=function(){el.querySelector('.bk-toc').classList.remove('on');};
   el.querySelector('.bk-open').onclick=function(){openBook(S.idx);};
   function key(e){if(!S)return;if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
